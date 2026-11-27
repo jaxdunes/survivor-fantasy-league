@@ -188,7 +188,7 @@ New things for the site. Sorted by group, then priority.
   - [ ] What the form asks for: league name, teams (names and colors), the season it starts in, and who's in it.
   - [ ] How new people get in: accounts made in `admin-setup.html` as today, or an invite link?
   - [ ] Where league settings live: in Firebase, so a league needs no code change (the likely answer), or a generated `js/config.js` entry that still needs a push?
-  - [ ] Scoring: does every league get each scored episode automatically, or does a league choose?
+  - [x] Scoring: a new league subscribes to Ryan's scoring by default, as every league is today (Ryan, 2026-11-27). Opting out comes much later, with commissioners (FEAT-003).
   - [ ] Does each new league run its own draft in `draft.html`?
   - [ ] Can a league be renamed, edited or deleted after it's made?
   - [ ] Lock scoring down before new people join? See FEAT-003: in the code, anyone viewing the site can open Add Points.
@@ -211,11 +211,12 @@ New things for the site. Sorted by group, then priority.
 - **Why:** Ryan: this runs among friends for now, and it's not clear everyone should need an account just to view their own league yet. As the game opens up, scoring should be locked down. If self-run leagues come later (FEAT-002), a commissioner setting could let each league do its own scoring. Today Ryan does the scoring and applies it to every league at once.
   - Today, viewing a league needs no account. Chat and notifications use email sign-in (`chat.html` can also create an account), and `admin-setup.html` makes accounts for league members.
   - In the code, the Add Points button shows for anyone viewing an active season, with no sign-in or admin check before points are written. The Firebase database rules may still block strangers, but they live in the Firebase console, not in this repo. Check them before the site is shared more widely.
+- **Decided (Ryan, 2026-11-27):** leagues **subscribe** to Ryan's scoring, and that's the default. As today, when Ryan scores an episode it applies to every subscribed league. Much later, if leagues have commissioners, a commissioner can unsubscribe their league and score it themselves.
+  - Today's Add Points league picker already starts with every league selected. Subscription would turn that into a setting each league keeps.
 - **Remaining design:**
   - [ ] Viewing: open to anyone with the link, as today, or sign-in per league?
   - [ ] Who can score: only Ryan (and Jackson?), enforced by Firebase rules rather than only by hiding the button?
-  - [ ] Commissioners: if leagues run themselves, does each get a commissioner who scores it, or do all leagues keep sharing Ryan's scoring?
-  - [ ] With commissioners, does "apply to every league" stay the default?
+  - [ ] (Later, with commissioners) When a league unsubscribes, does it keep the points already scored and score from then on? Can it subscribe again?
 - **Docs:** none yet.
 - **Depends on:** FEAT-002 (easier after: commissioners only matter once leagues can run themselves).
 
