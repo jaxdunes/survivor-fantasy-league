@@ -119,3 +119,4 @@ Always consider and define **how to initialize the testing site's data state** s
 1. Set the item's Status to **Built** in `BACKLOG.md` (table row and entry) and add an **As built** line: the date, what changed, what was verified in Step 8, and what wasn't.
 2. After the work is pushed to `main` (that is the release: GitHub Pages serves `main`), set Status to **Live** with the date and commit. Once it has been checked on the live site, set it to **Verified**.
 3. Log anything new you found along the way (bugs, follow-ups, ideas) as new backlog items with Status **Idea**. Don't build them.
+4. Run `python3 tools/planner/build_planner.py --check` and fix anything it reports.

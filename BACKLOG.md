@@ -6,6 +6,8 @@ The one list of everything we want to add, fix or clean up on the site, with pri
 
 > **The site:** <https://jaxdunes.github.io/survivor-fantasy-league/?league=jackson-ryan-league&season=season-51>. GitHub Pages serves `main`, so a push to `main` is a release. The repo is public, and so is this file.
 
+> **Planner:** a board view of this file (items by target season, open questions, a health check) is published as the Survivor League Planner on claude.ai; ask Ryan for access. It's built by `tools/planner/build_planner.py`, which also checks this file: run it with `--check` after any change.
+
 > **How work gets done:** every item follows the workflow skill, [`.agents/skills/survivor-workflow/SKILL.md`](.agents/skills/survivor-workflow/SKILL.md), and the rules in [`AGENTS.md`](AGENTS.md). That means a PRD and implementation plan signed off before any code, testing only on localhost under `dev_testing/` (never live Firebase data), seeded test data with a reset, and a `walkthrough.md` at the end. This backlog says **what** to work on and **when**. The item's folder under `features/` or `bug_fixes/` holds **how**.
 
 ---

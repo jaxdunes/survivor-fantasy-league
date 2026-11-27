@@ -1,0 +1,549 @@
+<title>Survivor League Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<!--
+  Survivor League Planner. tools/planner/build_planner.py fills the data below from BACKLOG.md.
+  Edit this template, not planner.html (that file is generated and not committed).
+-->
+<style>
+/* Layout: a torchlit planning board in the site's own colors. Summary line, then one lane per
+   target (S51, Off-season, S52, Unplanned; stacked on phones), then done, health check, history. */
+:root {
+  --bg: #120c08;
+  --surface: #1b130d;
+  --raised: #241a12;
+  --line: #3a2b1f;
+  --fg: #f3eae1;
+  --muted: #b6a28e;
+  --accent: #f97316;
+  --accent-ink: #1b0e05;
+  --accent-soft: rgba(249, 115, 22, 0.14);
+  --crit: #f87171;
+  --high: #fbbf24;
+  --med: #7cb1f7;
+  --low: #a8a29e;
+  --ok: #34d399;
+  --font-display: "Bebas Neue", "Oswald", Impact, "Arial Narrow", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 10px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f5eee3; --surface: #fffaf2; --raised: #fbf3e7; --line: #e2d2bb; --fg: #24170e; --muted: #6b5643;
+    --accent: #c2410c; --accent-ink: #fff7ed; --accent-soft: rgba(194, 65, 12, 0.10);
+    --crit: #b91c1c; --high: #a16207; --med: #1d4ed8; --low: #78716c; --ok: #047857;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f5eee3; --surface: #fffaf2; --raised: #fbf3e7; --line: #e2d2bb; --fg: #24170e; --muted: #6b5643;
+  --accent: #c2410c; --accent-ink: #fff7ed; --accent-soft: rgba(194, 65, 12, 0.10);
+  --crit: #b91c1c; --high: #a16207; --med: #1d4ed8; --low: #78716c; --ok: #047857;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 15px/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 32px;
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+code { font: 500 0.86em var(--font-mono); background: var(--raised); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
+
+/* Header */
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.top-text { display: grid; gap: 2px; min-width: 0; }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 400 clamp(44px, 7vw, 64px)/0.9 var(--font-display); letter-spacing: 0.02em; }
+h1 .flame { color: var(--accent); }
+.source { margin: 0; color: var(--muted); font-size: 13px; max-width: 60ch; }
+.edit-link { font-weight: 600; font-size: 14px; white-space: nowrap; }
+
+/* Summary */
+.summary { display: flex; flex-wrap: wrap; gap: 10px; }
+.stat { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.stat b { font: 400 28px/1 var(--font-display); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 13px; }
+a.stat { color: inherit; text-decoration: none; }
+a.stat:hover { border-color: var(--accent); }
+.stat.warn b { color: var(--high); }
+.stat.ok b { color: var(--ok); }
+
+/* Filters */
+.controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
+.seg-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+.filter { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.seg button {
+  font: 500 13px var(--font-body); color: var(--muted); background: transparent; border: 0;
+  padding: 5px 12px; border-radius: 999px; cursor: pointer;
+}
+.seg button:hover { color: var(--fg); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* Board */
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+@media (max-width: 1100px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .board { grid-template-columns: minmax(0, 1fr); } }
+.lane { display: grid; gap: 10px; align-content: start; min-width: 0; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.lane-head { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+.lane-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.lane h2 { font: 400 30px/1 var(--font-display); letter-spacing: 0.03em; }
+.lane .count { font: 500 13px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.lane-sub { margin: 0; font-size: 13px; color: var(--muted); }
+.lane.now h2 { color: var(--accent); }
+.empty { margin: 0; padding: 14px 4px; color: var(--muted); font-size: 14px; }
+
+/* Cards */
+.card { background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+.card[open] { border-color: var(--accent); }
+.card > summary { list-style: none; cursor: pointer; display: grid; gap: 8px; padding: 12px 12px 10px; border-radius: var(--radius); }
+.card > summary::-webkit-details-marker { display: none; }
+.card > summary:hover { background: var(--accent-soft); }
+.card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+.id { font: 500 12px var(--font-mono); letter-spacing: 0.02em; }
+.kind { color: var(--muted); }
+.prio { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+.prio::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.prio.Critical { color: var(--crit); } .prio.High { color: var(--high); } .prio.Medium { color: var(--med); } .prio.Low { color: var(--low); }
+.card-title { font: 600 15px/1.35 var(--font-body); overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill, .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 1; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.chip.mono { font-family: var(--font-mono); font-size: 11px; }
+.pill { font-weight: 600; color: var(--fg); }
+.pill.Designing, .pill.Ready { border-color: var(--accent); color: var(--accent); }
+.pill.Building, .pill.Built { border-color: var(--high); color: var(--high); }
+.pill.Live, .pill.Verified { border-color: var(--ok); color: var(--ok); }
+.pill.Closed { color: var(--muted); text-decoration: line-through; }
+.chip.decide { border-style: dashed; }
+.chip.issue { border-color: var(--crit); color: var(--crit); }
+.card-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+.card-foot .more::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.card[open] .card-foot .more::after { transform: translateY(1px) rotate(-135deg); }
+.card-body { display: grid; gap: 12px; padding: 4px 12px 14px; font-size: 14px; border-top: 1px solid var(--line); margin-top: 2px; padding-top: 12px; }
+.card-body dl { margin: 0; display: grid; gap: 10px; }
+.card-body dt { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.card-body dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.card-body dd ul { margin: 4px 0 0; padding-left: 18px; }
+.questions h4 { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.questions ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.questions li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; align-items: start; }
+.box { width: 14px; height: 14px; margin-top: 3px; border: 1.5px solid var(--muted); border-radius: 3px; }
+.box.done { background: var(--ok); border-color: var(--ok); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+
+/* Done, health, history */
+.section { display: grid; gap: 12px; }
+.section-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.section h2 { font: 400 30px/1 var(--font-display); letter-spacing: 0.03em; }
+.section-head p { margin: 0; color: var(--muted); font-size: 13px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 10px 14px; border-top: 1px solid var(--line); }
+.list li:first-child { border-top: 0; }
+.list .what { overflow-wrap: anywhere; }
+.list .side { color: var(--muted); font-size: 13px; text-align: right; }
+.health li { grid-template-columns: 10px minmax(0, 1fr); }
+.dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--high); }
+.dot.error { background: var(--crit); }
+.clear { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.clear b { color: var(--ok); }
+.history { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.history li:nth-child(2) { border-top: 0; }
+.history li { grid-template-columns: 5.5em minmax(0, 1fr) auto; }
+.history li:nth-child(odd) { border-right: 1px solid var(--line); }
+.history .date { font: 500 12px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tag.Feature { color: var(--accent); }
+@media (max-width: 760px) {
+  .history { grid-template-columns: minmax(0, 1fr); }
+  .history li:nth-child(2) { border-top: 1px solid var(--line); }
+  .history li:nth-child(odd) { border-right: 0; }
+  .list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .list li .lead { grid-column: 1 / -1; }
+  .history li { grid-template-columns: 5.5em minmax(0, 1fr); }
+  .history li .tag { grid-column: 2; }
+  .health li { grid-template-columns: 10px minmax(0, 1fr); }
+}
+footer { color: var(--muted); font-size: 13px; max-width: 72ch; display: grid; gap: 6px; }
+footer p { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .card, .seg button, .stat { transition: border-color 0.15s, background-color 0.15s, color 0.15s; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="top-text">
+      <p class="eyebrow">Survivor Fantasy League</p>
+      <h1>Planner<span class="flame">.</span></h1>
+      <p class="source" id="source"></p>
+    </div>
+    <a class="edit-link" id="edit-link" href="https://github.com/jaxdunes/survivor-fantasy-league/blob/main/BACKLOG.md" target="_blank" rel="noopener">Edit BACKLOG.md on GitHub</a>
+  </header>
+
+  <section class="summary" id="summary" aria-label="Summary"></section>
+
+  <div class="controls" role="toolbar" aria-label="Filters">
+    <div class="filter"><span class="seg-label" id="kind-label">Show</span><div class="seg" id="f-kind" role="group" aria-labelledby="kind-label"></div></div>
+    <div class="filter"><span class="seg-label" id="from-label">Asked by</span><div class="seg" id="f-from" role="group" aria-labelledby="from-label"></div></div>
+  </div>
+
+  <main class="board" id="board" aria-label="Open items by target"></main>
+
+  <section class="section" id="done-section" aria-labelledby="done-h">
+    <div class="section-head"><h2 id="done-h">Done</h2><p>Live on the site, verified, or closed.</p></div>
+    <div id="done"></div>
+  </section>
+
+  <section class="section" id="health" aria-labelledby="health-h">
+    <div class="section-head"><h2 id="health-h">Health check</h2><p>Every table row should match its entry, and every entry should have the lines it needs.</p></div>
+    <div id="health-list"></div>
+  </section>
+
+  <section class="section" id="history-section" aria-labelledby="history-h">
+    <div class="section-head"><h2 id="history-h">Shipped before the backlog</h2><p id="history-sub"></p></div>
+    <ol class="list history" id="history"></ol>
+  </section>
+
+  <footer>
+    <p>This page is a snapshot of BACKLOG.md. To add or change an item, edit the file on GitHub, or ask Claude or Antigravity ("log a feature: …"). Claude republishes this page after each change.</p>
+    <p id="built"></p>
+  </footer>
+</div>
+
+<script type="application/json" id="planner-data">/*__PLANNER_DATA__*/</script>
+<script>
+(function () {
+  "use strict";
+  var data;
+  try {
+    data = JSON.parse(document.getElementById("planner-data").textContent);
+  } catch (err) {
+    document.getElementById("board").textContent = "The planner data didn't load. Rebuild the page with tools/planner/build_planner.py.";
+    return;
+  }
+  var meta = data.meta || {};
+  var items = data.items || [];
+  var PRIORITY = ["Critical", "High", "Medium", "Low"];
+  var KIND_ORDER = ["BUG", "OPT", "FEAT"];
+  var LANES = [
+    { key: "S51", sub: (meta.season || "Season 51") + ". The current season.", empty: "Nothing planned for this season yet.", now: true },
+    { key: "Off-season", sub: "After the S51 finale, before the S52 draft. The safe time for scoring and draft changes.", empty: "Nothing planned for the off-season yet." },
+    { key: "S52", sub: "Next season.", empty: "Nothing planned for next season yet." },
+    { key: "Unplanned", sub: "Logged, not scheduled yet.", empty: "No unscheduled items." }
+  ];
+  var state = { kind: "all", from: "all" };
+  items.forEach(function (i) {
+    if (i.area) i.fields.unshift({ name: "Where", html: i.area });
+  });
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // Strings named *html were escaped by build_planner.py before any tag was added.
+  function htmlEl(tag, cls, html) {
+    var e = el(tag, cls);
+    e.innerHTML = html;
+    return e;
+  }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : (many || one + "s")); }
+  function byPlan(a, b) {
+    return (PRIORITY.indexOf(a.priority) - PRIORITY.indexOf(b.priority)) ||
+      (KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind)) ||
+      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  }
+  function visible(item) {
+    return (state.kind === "all" || item.kind === state.kind) && (state.from === "all" || item.from === state.from);
+  }
+  function link(href, text) {
+    var a = el("a", null, text);
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    return a;
+  }
+
+  // Header
+  var src = "Snapshot of BACKLOG.md";
+  if (meta.commit) src += " at " + meta.commit + (meta.branch ? " on " + meta.branch : "");
+  if (meta.commitDate) src += ", " + meta.commitDate;
+  if (meta.dirty) src += ", with changes not yet committed";
+  document.getElementById("source").textContent = src + ".";
+  if (meta.backlogUrl && /^https:\/\//.test(meta.backlogUrl)) document.getElementById("edit-link").href = meta.backlogUrl;
+  if (meta.built) document.getElementById("built").textContent = "Page built " + meta.built + ".";
+
+  // Summary
+  (function summary() {
+    var open = items.filter(function (i) { return !i.done; });
+    var count = function (k) { return open.filter(function (i) { return i.kind === k; }).length; };
+    var decide = open.filter(function (i) { return i.design === "Open"; });
+    var questions = decide.reduce(function (n, i) { return n + i.questions.filter(function (q) { return !q.done; }).length; }, 0);
+    var ready = open.filter(function (i) { return i.status === "Ready"; }).length;
+    var problems = (data.health || []).length;
+    var box = document.getElementById("summary");
+    function stat(n, label, cls, href) {
+      var s = el(href ? "a" : "div", "stat" + (cls ? " " + cls : ""));
+      if (href) s.href = href;
+      s.appendChild(el("b", null, String(n)));
+      s.appendChild(el("span", null, label));
+      box.appendChild(s);
+    }
+    stat(open.length, "open: " + [plural(count("BUG"), "bug"), plural(count("OPT"), "optimization"), plural(count("FEAT"), "feature")].join(", "));
+    stat(decide.length, "need decisions" + (questions ? " (" + plural(questions, "open question") + ")" : ""));
+    stat(ready, "ready to build");
+    stat(problems ? problems : "✓", problems ? (problems === 1 ? "health problem" : "health problems") : "health check clear", problems ? "warn" : "ok", "#health");
+  })();
+
+  // Filters
+  function filterGroup(id, key, options) {
+    var box = document.getElementById(id);
+    options.forEach(function (opt) {
+      var b = el("button", null, opt[1]);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(state[key] === opt[0]));
+      b.addEventListener("click", function () {
+        state[key] = opt[0];
+        Array.prototype.forEach.call(box.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); });
+        render();
+      });
+      box.appendChild(b);
+    });
+  }
+  filterGroup("f-kind", "kind", [["all", "Everything"], ["BUG", "Bugs"], ["OPT", "Optimizations"], ["FEAT", "Features"]]);
+  var people = ["Ryan", "Jackson", "Claude"];
+  items.forEach(function (i) { if (i.from && people.indexOf(i.from) < 0) people.push(i.from); });
+  filterGroup("f-from", "from", [["all", "Anyone"]].concat(people.map(function (p) { return [p, p]; })));
+
+  // Cards
+  function card(item) {
+    var d = el("details", "card");
+    d.id = "card-" + item.id;
+    var s = el("summary");
+    var top = el("span", "card-top");
+    top.appendChild(el("span", "id", item.id));
+    top.appendChild(el("span", "kind", item.group ? item.kindLabel + " · " + item.group : item.kindLabel));
+    top.appendChild(el("span", "prio " + item.priority, item.priority));
+    s.appendChild(top);
+    s.appendChild(htmlEl("h3", "card-title", item.title));
+    var chips = el("span", "chips");
+    var pill = el("span", "pill " + item.status, item.status);
+    chips.appendChild(pill);
+    var openQs = item.questions.filter(function (q) { return !q.done; }).length;
+    if (item.design === "Open") chips.appendChild(el("span", "chip decide", openQs ? "Design open · " + plural(openQs, "question") : "Design open"));
+    else if (item.design === "Closed") chips.appendChild(el("span", "chip", "Designed"));
+    chips.appendChild(el("span", "chip mono", "Build " + item.build + " · Test " + item.testing));
+    if (item.issues) chips.appendChild(el("span", "chip issue", plural(item.issues, "health problem")));
+    s.appendChild(chips);
+    var foot = el("span", "card-foot");
+    foot.appendChild(el("span", null, item.from ? "From " + item.from : ""));
+    foot.appendChild(el("span", "more", "Details"));
+    s.appendChild(foot);
+    d.appendChild(s);
+
+    var body = el("div", "card-body");
+    if (item.statusDetail) {
+      var st = el("p", null);
+      st.style.margin = "0";
+      st.appendChild(el("strong", null, item.status + ": "));
+      st.appendChild(htmlEl("span", null, item.statusDetail));
+      body.appendChild(st);
+    }
+    if (item.fields.length) {
+      var dl = el("dl");
+      item.fields.forEach(function (f) {
+        var wrap = el("div");
+        wrap.appendChild(el("dt", null, f.name));
+        var dd = htmlEl("dd", null, f.html);
+        if (f.sub && f.sub.length) {
+          var ul = el("ul");
+          f.sub.forEach(function (h) { ul.appendChild(htmlEl("li", null, h)); });
+          dd.appendChild(ul);
+        }
+        wrap.appendChild(dd);
+        dl.appendChild(wrap);
+      });
+      body.appendChild(dl);
+    }
+    if (item.questions.length) {
+      var q = el("div", "questions");
+      q.appendChild(el("h4", null, "Open questions"));
+      var ul = el("ul");
+      item.questions.forEach(function (qq) {
+        var li = el("li");
+        li.appendChild(el("span", "box" + (qq.done ? " done" : "")));
+        li.appendChild(htmlEl("span", null, qq.html));
+        ul.appendChild(li);
+      });
+      q.appendChild(ul);
+      body.appendChild(q);
+    }
+    var links = el("div", "links");
+    if (item.dependsOn.length) {
+      var dep = el("span", null, "Needs ");
+      item.dependsOn.forEach(function (id, n) {
+        if (n) dep.appendChild(document.createTextNode(", "));
+        var a = el("a", null, id);
+        a.href = "#card-" + id;
+        dep.appendChild(a);
+      });
+      links.appendChild(dep);
+    }
+    item.docs.forEach(function (doc) {
+      if (doc.url && /^https:\/\//.test(doc.url)) links.appendChild(link(doc.url, "Docs: " + doc.path));
+    });
+    if (item.url && /^https:\/\//.test(item.url)) links.appendChild(link(item.url, "Open in BACKLOG.md"));
+    if (item.logged) {
+      var lg = el("span", null, "Logged ");
+      lg.appendChild(htmlEl("span", null, item.logged));
+      links.appendChild(lg);
+    }
+    body.appendChild(links);
+    d.appendChild(body);
+    return d;
+  }
+
+  function render() {
+    var board = document.getElementById("board");
+    board.textContent = "";
+    var filtered = state.kind !== "all" || state.from !== "all";
+    LANES.forEach(function (lane) {
+      var list = items.filter(function (i) { return !i.done && i.target === lane.key && visible(i); }).sort(byPlan);
+      var col = el("section", "lane" + (lane.now ? " now" : ""));
+      col.setAttribute("aria-label", lane.key);
+      var head = el("div", "lane-head");
+      var t = el("div", "lane-title");
+      t.appendChild(el("h2", null, lane.key));
+      t.appendChild(el("span", "count", String(list.length)));
+      head.appendChild(t);
+      head.appendChild(el("p", "lane-sub", lane.sub));
+      col.appendChild(head);
+      if (list.length) list.forEach(function (i) { col.appendChild(card(i)); });
+      else col.appendChild(el("p", "empty", filtered ? "Nothing here matches these filters." : lane.empty));
+      board.appendChild(col);
+    });
+
+    var done = items.filter(function (i) { return i.done && visible(i); }).sort(function (a, b) { return a.id < b.id ? 1 : -1; });
+    var doneBox = document.getElementById("done");
+    doneBox.textContent = "";
+    if (!done.length) {
+      doneBox.appendChild(el("p", "clear", filtered ? "Nothing done matches these filters." :
+        "Nothing has shipped through the backlog yet. Items move here once they're live on the site."));
+    } else {
+      var ul = el("ul", "list");
+      done.forEach(function (i) {
+        var li = el("li");
+        var lead = el("span", "lead");
+        var a = el("a", "id", i.id);
+        a.href = i.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        lead.appendChild(a);
+        li.appendChild(lead);
+        li.appendChild(htmlEl("span", "what", i.title));
+        var side = el("span", "side");
+        side.appendChild(el("span", "pill " + i.status, i.status));
+        li.appendChild(side);
+        ul.appendChild(li);
+      });
+      doneBox.appendChild(ul);
+    }
+  }
+
+  // Health check
+  (function health() {
+    var box = document.getElementById("health-list");
+    var list = data.health || [];
+    if (!list.length) {
+      var p = el("p", "clear");
+      p.appendChild(el("b", null, "All clear. "));
+      p.appendChild(document.createTextNode("Every row matches its entry, and every entry has the lines it needs."));
+      box.appendChild(p);
+      return;
+    }
+    var ul = el("ul", "list health");
+    list.forEach(function (x) {
+      var li = el("li");
+      li.appendChild(el("span", "dot " + x.level));
+      var msg;
+      if (x.id) {
+        msg = el("a", "what", x.message);
+        msg.href = "#card-" + x.id;
+      } else {
+        msg = el("span", "what", x.message);
+      }
+      li.appendChild(msg);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  })();
+
+  // History
+  (function history() {
+    var list = data.shipped || [];
+    var box = document.getElementById("history");
+    var features = list.filter(function (s) { return s.kind === "Feature"; }).length;
+    if (list.length) {
+      document.getElementById("history-sub").textContent = plural(features, "feature") + " and " +
+        plural(list.length - features, "fix", "fixes") + ", " + list[0].dateLabel + " to " + list[list.length - 1].dateLabel + ".";
+    }
+    list.forEach(function (s) {
+      var li = el("li");
+      li.appendChild(el("span", "date lead", s.dateLabel.replace(/, \d{4}$/, "")));
+      var what = el("span", "what");
+      if (s.docs && s.docs.url && /^https:\/\//.test(s.docs.url)) {
+        var a = el("a");
+        a.href = s.docs.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.innerHTML = s.what;
+        what.appendChild(a);
+      } else {
+        what.innerHTML = s.what;
+      }
+      li.appendChild(what);
+      li.appendChild(el("span", "tag " + s.kind, s.kind));
+      box.appendChild(li);
+    });
+  })();
+
+  // Links to a card (#card-OPT-001) open it.
+  function openFromHash() {
+    var id = (location.hash || "").slice(1);
+    if (!/^card-[A-Z]+-\d+$/.test(id)) return;
+    var target = document.getElementById(id);
+    if (!target) {
+      state.kind = "all"; state.from = "all";
+      ["f-kind", "f-from"].forEach(function (g) {
+        Array.prototype.forEach.call(document.getElementById(g).children, function (c, n) { c.setAttribute("aria-pressed", String(n === 0)); });
+      });
+      render();
+      target = document.getElementById(id);
+    }
+    if (target) { target.open = true; target.scrollIntoView({ block: "center" }); }
+  }
+  render();
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
+})();
+</script>

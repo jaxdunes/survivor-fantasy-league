@@ -63,3 +63,4 @@ These guidelines are strictly enforced for all tasks, feature developments, and 
 - **Built means tested by the rules:** set Status to **Built** only after the localhost checks under `dev_testing/` (Sections 3 and 4) pass and `walkthrough.md` is written. Add an **As built** line saying what was checked and what wasn't.
 - **After a push to `main`:** Status becomes **Live** with the date and commit (GitHub Pages serves `main`, so the push is the release). Once someone has checked it on the live site, it becomes **Verified**.
 - **IDs are never reused:** a dropped item stays in its table as **Closed**, with the reason.
+- **Run the health check:** after changing `BACKLOG.md`, run `python3 tools/planner/build_planner.py --check` and fix what it reports (rows that disagree with their entries, missing lines, unknown IDs, broken links).
