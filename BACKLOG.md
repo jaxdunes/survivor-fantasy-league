@@ -140,6 +140,7 @@ New things for the site. Sorted by group, then priority.
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [**FEAT-001**](#feat-001-points-re-tooling-for-season-52) | Points re-tooling for Season 52 · *Scoring group* | High | Idea | Off-season | M | M | Open | Ryan |
 | [**FEAT-002**](#feat-002-create-new-league-set-up-a-league-from-the-site) | Create New League: set up a league from the site · *Leagues group* | High | Idea | Off-season | L | L | Open | Ryan |
+| [**FEAT-005**](#feat-005-teams-that-change-between-seasons-and-people-joining-and-leaving) | Teams that change between seasons, and people joining and leaving · *Leagues group* | Medium | Idea | Off-season | L | L | Open | Ryan |
 | [**FEAT-003**](#feat-003-accounts-locked-down-scoring-and-commissioners) | Accounts, locked-down scoring and commissioners · *Accounts group* | Low | Idea | Unplanned | L | L | Open | Ryan |
 | [**FEAT-004**](#feat-004-re-think-the-draft-board-now-that-the-draft-is-online) | Re-think the Draft Board now that the draft is online · *Draft group* | Medium | Idea | Off-season | L | M | Open | Ryan |
 
@@ -192,7 +193,7 @@ New things for the site. Sorted by group, then priority.
   - [ ] Can a league be renamed, edited or deleted after it's made?
   - [ ] Lock scoring down before new people join? See FEAT-003: in the code, anyone viewing the site can open Add Points.
 - **Docs:** none yet.
-- **Depends on:** none.
+- **Depends on:** FEAT-005 (pair: both move league setup out of `js/config.js` into Firebase).
 
 [↑ Back to Features Table](#3-future-features)
 
@@ -242,6 +243,38 @@ New things for the site. Sorted by group, then priority.
   - [ ] Do this together with Create New League (FEAT-002)? Both change the side menu, and every new league runs a draft.
 - **Docs:** none yet.
 - **Depends on:** none.
+
+[↑ Back to Features Table](#3-future-features)
+
+---
+
+<a id="feat-005"></a>
+### [FEAT-005] Teams that change between seasons, and people joining and leaving
+- **Date Logged:** 2026-11-27 (Ryan)
+- **Priority:** Medium
+- **Target:** Off-season (Claude's pick: teams are re-formed before each draft; Ryan didn't name a target).
+- **Design:** Open · **Estimated effort:** Build L · Testing L
+  - **Build (L):** a change to how leagues store people and teams, read by `js/config.js`, `draft.html` and the leaderboard. Existing seasons only gain a list of members per team; team IDs and scores stay as they are.
+  - **Testing (L):** on localhost under `dev_testing/`, two seeded seasons where teams merge and split, someone new joins and someone leaves. Check the draft order, the draft itself and both seasons' leaderboards, which must come out unchanged.
+- **Area:** `js/config.js` (`AVAILABLE_LEAGUES` teams and seasons), `draft.html` (`calculatePreviousSeasonOrder`, team size), the leaderboard in `index.html`, Firebase `leagues/`
+- **Why:** Ryan: the number of castaways changes every season, so teams get combined or broken up to divide evenly. Some draft features depend on tracking teams between seasons, which doesn't really work; we just manage it by hand. People also join and leave leagues often, and that needs to be more robust.
+  - Teams are re-made each season in `js/config.js` and named after their people. Season 50 had 6 teams for 24 castaways (`jackson-ray`, `ryan-jordan`, …); Season 51 has 7 for 21 (`jackson`, `ray`, `maura-will`, …). Ashlynn moved from this league to the Jordan / Denver League, and Ryan is in both.
+  - The "Based on Previous Season (Reverse Standings)" draft order (`calculatePreviousSeasonOrder` in `draft.html`) looks teams up by ID in a table of Season 50 points and immunities typed into the code, not the saved standings. A team that split or merged has a new ID, so it counts as a new manager and is shuffled to the end.
+  - The draft caps every team at 4 castaways in the code; Season 51's 21 castaways over 7 teams is 3 each.
+- **Proposed (Claude, 2026-11-27):** keep people and teams apart.
+  - **People** are lasting league members, each with a join date and, when they leave, a leave date. Leaving never deletes anything, so past seasons stay intact.
+  - **Teams** belong to one season and list their members: one person, or two or more for a combined team. They're formed fresh each season from the people still in the league.
+  - **Draft order comes from people:** a team's spot comes from where its members finished last season. New people go after returning teams, shuffled as today.
+  - **When a season ends,** save its final standings (team, members, points, rank, immunities), and have the draft read those instead of a table in the code.
+  - **A season setup step** takes the castaway count and suggests team counts that divide evenly (21 → 7 teams of 3; 24 → 6 of 4, 8 of 3 or 12 of 2). Roster size follows from that, replacing the fixed 4.
+- **Remaining design:**
+  - [ ] Draft spot for a combined team: from its best-placed member, its members' average, or its worst?
+  - [ ] Uneven numbers: always choose a team count that divides evenly, or let leftover castaways sit in the backfill pool the draft already uses?
+  - [ ] Someone leaves mid-season: does their team carry on with whoever is left, or freeze with the points it has?
+  - [ ] One person in two leagues (Ryan is in both): one identity across leagues, or one per league? Ties into accounts (FEAT-003).
+  - [ ] Are the Season 50 numbers typed into `draft.html` the real final standings? Checking needs a look at live scores.
+- **Docs:** none yet.
+- **Depends on:** FEAT-002 (pair: both move league setup out of `js/config.js` into Firebase).
 
 [↑ Back to Features Table](#3-future-features)
 
