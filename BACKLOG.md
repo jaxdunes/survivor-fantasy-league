@@ -141,6 +141,7 @@ New things for the site. Sorted by group, then priority.
 | [**FEAT-001**](#feat-001-points-re-tooling-for-season-52) | Points re-tooling for Season 52 · *Scoring group* | High | Idea | Off-season | M | M | Open | Ryan |
 | [**FEAT-002**](#feat-002-create-new-league-set-up-a-league-from-the-site) | Create New League: set up a league from the site · *Leagues group* | High | Idea | Off-season | L | L | Open | Ryan |
 | [**FEAT-003**](#feat-003-accounts-locked-down-scoring-and-commissioners) | Accounts, locked-down scoring and commissioners · *Accounts group* | Low | Idea | Unplanned | L | L | Open | Ryan |
+| [**FEAT-004**](#feat-004-re-think-the-draft-board-now-that-the-draft-is-online) | Re-think the Draft Board now that the draft is online · *Draft group* | Medium | Idea | Off-season | L | M | Open | Ryan |
 
 <a id="feat-001"></a>
 ### [FEAT-001] Points re-tooling for Season 52
@@ -216,6 +217,31 @@ New things for the site. Sorted by group, then priority.
   - [ ] With commissioners, does "apply to every league" stay the default?
 - **Docs:** none yet.
 - **Depends on:** FEAT-002 (easier after: commissioners only matter once leagues can run themselves).
+
+[↑ Back to Features Table](#3-future-features)
+
+---
+
+<a id="feat-004"></a>
+### [FEAT-004] Re-think the Draft Board now that the draft is online
+- **Date Logged:** 2026-11-27 (Ryan)
+- **Priority:** Medium
+- **Target:** Off-season (Ryan)
+- **Design:** Open · **Estimated effort:** Build L · Testing M
+  - **Build (L):** a re-arrangement of `draft.html` (about 235 KB, the site's second-biggest page) and the side menu. It's mostly moving and removing, but across a big page.
+  - **Testing (M):** on localhost under `dev_testing/`, the draft in each state (Closed, Open, Finalized) and every page the side menu reaches, on desktop and a phone.
+- **Area:** `draft.html`, the side menu in `index.html`, `features/draft_system_upgrade/`
+- **Why:** Ryan: the Draft Board started as a way to run the draft offline. Now that there's an online draft, much of the board's design is redundant. Ryan has made some changes, but the page isn't coherent yet. Revisit how the site is arranged in the off-season.
+  - Today `draft.html` (titled "Draft Board") holds both the original board and the online draft from `features/draft_system_upgrade/`. The online draft has a live order and turn tracker with a pick timer, synced through Firebase, and moves from Closed to Open to Finalized.
+- **Remaining design:**
+  - [ ] Walk through the page together first: which of Ryan's recent changes stay?
+  - [ ] What is the Draft Board page for once the draft is done: rosters, players, tribes? Or does what's left move into the leaderboard?
+  - [ ] Does the online draft get its own page, used once a season, apart from the everyday pages?
+  - [ ] Is anything from the offline board still needed, say as a fallback if the online draft fails on draft night?
+  - [ ] What should the side menu list, and in what order?
+  - [ ] Do this together with Create New League (FEAT-002)? Both change the side menu, and every new league runs a draft.
+- **Docs:** none yet.
+- **Depends on:** none.
 
 [↑ Back to Features Table](#3-future-features)
 
