@@ -134,12 +134,13 @@ Speed, reliability, housekeeping and tooling. Sorted by priority.
 
 New things for the site. Sorted by group, then priority.
 
-**Groups:** *Scoring* · *Leagues* · *Episodes* · *Leaderboard & graphs* · *Draft* · *Tribes* · *Notifications* · *Chat* · *Mobile & install* · *Seasons & setup* · *Look* · *Tooling*. Put the group after the title in the table ("Title · *Scoring group*").
+**Groups:** *Scoring* · *Leagues* · *Accounts* · *Episodes* · *Leaderboard & graphs* · *Draft* · *Tribes* · *Notifications* · *Chat* · *Mobile & install* · *Seasons & setup* · *Look* · *Tooling*. Put the group after the title in the table ("Title · *Scoring group*").
 
 | Feature ID | Title / Area | Priority | Status | Target | Est. build effort | Est. testing effort | Design | From |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [**FEAT-001**](#feat-001-points-re-tooling-for-season-52) | Points re-tooling for Season 52 · *Scoring group* | High | Idea | Off-season | M | M | Open | Ryan |
 | [**FEAT-002**](#feat-002-create-new-league-set-up-a-league-from-the-site) | Create New League: set up a league from the site · *Leagues group* | High | Idea | Off-season | L | L | Open | Ryan |
+| [**FEAT-003**](#feat-003-accounts-locked-down-scoring-and-commissioners) | Accounts, locked-down scoring and commissioners · *Accounts group* | Low | Idea | Unplanned | L | L | Open | Ryan |
 
 <a id="feat-001"></a>
 ### [FEAT-001] Points re-tooling for Season 52
@@ -188,8 +189,33 @@ New things for the site. Sorted by group, then priority.
   - [ ] Scoring: does every league get each scored episode automatically, or does a league choose?
   - [ ] Does each new league run its own draft in `draft.html`?
   - [ ] Can a league be renamed, edited or deleted after it's made?
+  - [ ] Lock scoring down before new people join? See FEAT-003: in the code, anyone viewing the site can open Add Points.
 - **Docs:** none yet.
 - **Depends on:** none.
+
+[↑ Back to Features Table](#3-future-features)
+
+---
+
+<a id="feat-003"></a>
+### [FEAT-003] Accounts, locked-down scoring and commissioners
+- **Date Logged:** 2026-11-27 (Ryan: "more just a future question than anything else")
+- **Priority:** Low
+- **Target:** Unplanned
+- **Design:** Open · **Estimated effort:** Build L · Testing L
+  - **Build (L):** a guess until the scope is known. Locking scoring to signed-in scorers alone is about M: Firebase database rules, plus hiding Add Points from everyone else. Per-league commissioners and sign-in to view are what make it L.
+  - **Testing (L):** each kind of person (visitor, member, scorer, commissioner) in two leagues on localhost under `dev_testing/`. Someone who isn't allowed to score must be refused by Firebase itself, not only by a hidden button.
+- **Area:** `index.html` (Add Points), `chat.html` and `notifications.html` (sign-in today), `admin-setup.html`, Firebase Authentication and database rules
+- **Why:** Ryan: this runs among friends for now, and it's not clear everyone should need an account just to view their own league yet. As the game opens up, scoring should be locked down. If self-run leagues come later (FEAT-002), a commissioner setting could let each league do its own scoring. Today Ryan does the scoring and applies it to every league at once.
+  - Today, viewing a league needs no account. Chat and notifications use email sign-in (`chat.html` can also create an account), and `admin-setup.html` makes accounts for league members.
+  - In the code, the Add Points button shows for anyone viewing an active season, with no sign-in or admin check before points are written. The Firebase database rules may still block strangers, but they live in the Firebase console, not in this repo. Check them before the site is shared more widely.
+- **Remaining design:**
+  - [ ] Viewing: open to anyone with the link, as today, or sign-in per league?
+  - [ ] Who can score: only Ryan (and Jackson?), enforced by Firebase rules rather than only by hiding the button?
+  - [ ] Commissioners: if leagues run themselves, does each get a commissioner who scores it, or do all leagues keep sharing Ryan's scoring?
+  - [ ] With commissioners, does "apply to every league" stay the default?
+- **Docs:** none yet.
+- **Depends on:** FEAT-002 (easier after: commissioners only matter once leagues can run themselves).
 
 [↑ Back to Features Table](#3-future-features)
 
