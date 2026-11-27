@@ -134,12 +134,64 @@ Speed, reliability, housekeeping and tooling. Sorted by priority.
 
 New things for the site. Sorted by group, then priority.
 
-**Groups:** *Scoring* · *Episodes* · *Leaderboard & graphs* · *Draft* · *Tribes* · *Notifications* · *Chat* · *Mobile & install* · *Seasons & setup* · *Look* · *Tooling*. Put the group after the title in the table ("Title · *Scoring group*").
+**Groups:** *Scoring* · *Leagues* · *Episodes* · *Leaderboard & graphs* · *Draft* · *Tribes* · *Notifications* · *Chat* · *Mobile & install* · *Seasons & setup* · *Look* · *Tooling*. Put the group after the title in the table ("Title · *Scoring group*").
 
 | Feature ID | Title / Area | Priority | Status | Target | Est. build effort | Est. testing effort | Design | From |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| [**FEAT-001**](#feat-001-points-re-tooling-for-season-52) | Points re-tooling for Season 52 · *Scoring group* | High | Idea | Off-season | M | M | Open | Ryan |
+| [**FEAT-002**](#feat-002-create-new-league-set-up-a-league-from-the-site) | Create New League: set up a league from the site · *Leagues group* | High | Idea | Off-season | L | L | Open | Ryan |
 
-_Nothing logged yet._
+<a id="feat-001"></a>
+### [FEAT-001] Points re-tooling for Season 52
+- **Date Logged:** 2026-11-27 (Ryan)
+- **Priority:** High
+- **Target:** Off-season (Ryan). New rules start with Season 52, so Season 51's standings don't move mid-season.
+- **Design:** Open · **Estimated effort:** Build M · Testing M
+  - **Build (M):** scoring is set per season, so changed values and new categories go in a new `seasons/season-52.json`. New kinds of points (counted per vote or per confessional, say) may also need `js/scoring-engine.js` and the Add Points screen changed. Only S if it ends up being new point values.
+  - **Testing (M):** a seeded `dev_testing/` league with scored episodes under the new rules: leaderboard, episode breakdown and graphs on desktop and a phone. Season 50 and 51 totals must not change.
+- **Area:** `seasons/season-52.json` (new, starting from `seasons/season-51.json`), `js/scoring-engine.js`, the Add Points screen in `index.html`
+- **Why:** Ryan: competitions and immunity are a heavy source of points, so the game can come down to drafting the best challenge competitor. Challenges should stay a big part of the game, but are they too big? And should anything from recent seasons become a new source of points?
+  - Season 51 uses the same 47 categories as Season 50; the only change is "Gets votes and survives", from 0.5 to 1 point per vote.
+  - Challenge points today: solo immunity 25, tribe immunity 15 (second place 10), solo reward 15, tribe reward 10 (second place 5), chosen to go on reward 3, and 20 at the end of the season for the most individual immunities.
+  - For scale: four solo immunity wins plus that bonus is 120 points, more than winning the season (Sole Survivor 75). Being voted out costs 25.
+- **Remaining design:** everything; nothing is decided yet.
+  - [ ] Measure it first: how much of each team's Season 50 total came from challenges? That needs a look at live scores, which the testing rules forbid, so Ryan exports them or OKs a read-only look.
+  - [ ] Are challenge points too big? Options include lower immunity values, a cap on how many immunity wins score, or dropping the end-of-season "most immunities" bonus.
+  - [ ] Which new sources of points? Candidates: going on a journey, voting with the majority, confessional counts, surviving Tribal Council. Today's categories already cover idols, advantages, Shot in the Dark and fire-making.
+  - [ ] An older, different set of point values sits in `js/scoring-engine.js` (`DEFAULT_SCORING_RULES`) and `seasons/season-51.json` (`defaultScoringRules`): solo immunity 15, surviving Tribal 2, 1 per confessional. Nothing on the site appears to use it. Delete it, or use it as a starting point?
+  - [ ] The season files file immunity, reward and the merge under the group "First to Drop". Give challenges their own group name while we're in there?
+- **Docs:** none yet.
+- **Depends on:** none.
+
+[↑ Back to Features Table](#3-future-features)
+
+---
+
+<a id="feat-002"></a>
+### [FEAT-002] Create New League: set up a league from the site
+- **Date Logged:** 2026-11-27 (Ryan)
+- **Priority:** High
+- **Target:** Off-season (Claude's pick, so new people can join before the Season 52 draft; Ryan didn't name a target).
+- **Design:** Open · **Estimated effort:** Build L · Testing L
+  - **Build (L):** leagues are written into the code today, so making one from the site means moving league settings into Firebase (under `leagues/<id>/`) and reading them in `js/config.js`. Then comes a create form, and the side menu and the Add Points league picker read the new list.
+  - **Testing (L):** on localhost, create a second league under `dev_testing/`, then check the side menu, its draft, Add Points into both leagues at once, and each league's leaderboard and chat. The existing league must come through unchanged.
+- **Area:** `js/config.js` (`AVAILABLE_LEAGUES`), `index.html` (side menu, Add Points), `draft.html`, `chat.html`, `admin-setup.html`, Firebase `leagues/`
+- **Why:** Ryan: make it easy to start a new league and get new people into the game. A new league should show up in the side menu and in the scoring menu, so we can score it along with ours.
+  - Today a league is a block of code in `js/config.js` (`AVAILABLE_LEAGUES`: name, teams and their colors, seasons), so adding one means editing code and pushing to `main`. `index.html` and `draft.html` each carry a fallback copy of the Jackson / Ryan League.
+  - The Add Points screen already scores several leagues at once. Its league picker defaults to every league in that list, and it writes each league's points under `leagues/<id>/seasons/<season>/`. So a new league in the list gets scored with ours.
+  - Member accounts are made in `admin-setup.html` ("Create New User Account").
+- **Remaining design:**
+  - [ ] Who can create a league: only Ryan and Jackson, or anyone with the link?
+  - [ ] What the form asks for: league name, teams (names and colors), the season it starts in, and who's in it.
+  - [ ] How new people get in: accounts made in `admin-setup.html` as today, or an invite link?
+  - [ ] Where league settings live: in Firebase, so a league needs no code change (the likely answer), or a generated `js/config.js` entry that still needs a push?
+  - [ ] Scoring: does every league get each scored episode automatically, or does a league choose?
+  - [ ] Does each new league run its own draft in `draft.html`?
+  - [ ] Can a league be renamed, edited or deleted after it's made?
+- **Docs:** none yet.
+- **Depends on:** none.
+
+[↑ Back to Features Table](#3-future-features)
 
 ---
 
