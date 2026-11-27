@@ -5,7 +5,8 @@ description: >-
   Use whenever the user requests a new feature, improvement, refactoring, or bug fix for this codebase.
   Enforces appropriate folder placement (e.g. features, bug_fixes), presenting the PRD and implementation plan first for
   interactive design turns, requiring explicit user continuation before carrying out implementation, strict Firebase live data
-  isolation under dev_testing/, test data state initialization, and post-testing data segregation.
+  isolation under dev_testing/, test data state initialization, post-testing data segregation, and keeping
+  the item's BACKLOG.md entry current from first log to live.
 ---
 
 # Survivor Fantasy League Development Workflow
@@ -15,6 +16,14 @@ This skill standardizes the engineering workflow for all features, enhancements,
 ---
 
 ## Phase 1: Planning, Design & Interactive Review Gate
+
+### Step 0: Find or Log the Backlog Item
+
+1. Read [`BACKLOG.md`](../../../BACKLOG.md) at the repo root and find the item for this work.
+2. If there isn't one, log it first: the next free ID in its series (`FEAT-###`, `BUG-###`, `OPT-###`), a table row and an entry, using the template at the end of `BACKLOG.md`.
+3. Set its Status to **Designing**. Use its ID in the PRD and plan headers and in your messages to the user.
+
+---
 
 ### Step 1: Identify Appropriate Folder & Create Dedicated Subfolder
 
@@ -48,6 +57,7 @@ Before writing or modifying any application code, prepare two foundational docum
 1. **Present the Plan First**: Present the PRD and Implementation Plan clearly to the user for review before making changes to application code.
 2. **Iterative Design Turns**: Allow the user conversational turns to review, critique, adjust requirements, and edit the design. Update the plan and PRD based on user feedback.
 3. **Explicit User Continuation Required**: The agent must **STOP** and wait for the user to explicitly tell it to continue (e.g., "continue", "proceed", "looks good", "go ahead"). Do NOT proceed to write or modify project application code until the user gives explicit confirmation.
+4. **Record Sign-Off in the Backlog**: once the user approves, set the item's Design to **Closed** and Status to **Ready** (then **Building** when work starts), set its **Docs** line to the subfolder, and remove its **Remaining design** lines. Change the table row and the entry together.
 
 ---
 
@@ -101,3 +111,11 @@ Always consider and define **how to initialize the testing site's data state** s
    - What changed.
    - How the feature/fix was verified.
    - Instructions for the user on how to test with the initialized state.
+
+---
+
+### Step 9: Update the Backlog
+
+1. Set the item's Status to **Built** in `BACKLOG.md` (table row and entry) and add an **As built** line: the date, what changed, what was verified in Step 8, and what wasn't.
+2. After the work is pushed to `main` (that is the release: GitHub Pages serves `main`), set Status to **Live** with the date and commit. Once it has been checked on the live site, set it to **Verified**.
+3. Log anything new you found along the way (bugs, follow-ups, ideas) as new backlog items with Status **Idea**. Don't build them.

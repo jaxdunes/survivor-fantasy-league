@@ -48,3 +48,18 @@ These guidelines are strictly enforced for all tasks, feature developments, and 
   - Ensure test states include realistic scenarios (e.g., drafted players, active episodes, scoring events) relevant to the feature being tested.
 - **Segregate Test Data**: All test data must remain strictly isolated inside the `dev_testing/` namespace and/or local test fixtures. It must never leak into production datasets.
 - **Cleanup & Reset**: Always document how the test state was initialized and provide clear instructions or commands to reset/clear the `dev_testing/` node if needed.
+
+---
+
+## 5. Backlog (`BACKLOG.md`)
+
+[`BACKLOG.md`](BACKLOG.md) is the single list of everything we want to add, fix or clean up, with priorities, targets and estimates. **Read it before planning any work.**
+
+- **Log first:** every feature, bug fix or optimization gets a backlog ID (`FEAT-###`, `BUG-###`, `OPT-###`), with a table row and an entry, before its PRD is written. Ideas that come up in passing are logged as **Idea**, not built.
+- **Logging is not approval:** adding or editing a backlog item never starts the work. The sign-off gate in Section 2 still applies to every item.
+- **Link the docs:** when planning starts, set the entry's **Docs** line to the item's `features/` or `bug_fixes/` folder, and put the backlog ID in the PRD and plan headers.
+- **Keep the row and the entry in step:** status, priority, target, estimates and design change in both places at once.
+- **Sign-off closes the design:** when the user approves the PRD and plan, set Design to **Closed** and Status to **Ready**, and remove the entry's **Remaining design** lines.
+- **Built means tested by the rules:** set Status to **Built** only after the localhost checks under `dev_testing/` (Sections 3 and 4) pass and `walkthrough.md` is written. Add an **As built** line saying what was checked and what wasn't.
+- **After a push to `main`:** Status becomes **Live** with the date and commit (GitHub Pages serves `main`, so the push is the release). Once someone has checked it on the live site, it becomes **Verified**.
+- **IDs are never reused:** a dropped item stays in its table as **Closed**, with the reason.

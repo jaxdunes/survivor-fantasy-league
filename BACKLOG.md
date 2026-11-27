@@ -1,0 +1,217 @@
+# Survivor Fantasy League — Project Backlog
+
+<!-- Links point at heading slugs (they work on GitHub and in the Claude Code document viewer; the <a id> anchors are kept for other viewers). If you rename a heading, update the links to it. -->
+
+The one list of everything we want to add, fix or clean up on the site, with priorities, estimates and links to each item's docs. Same structure as the Spoilies and Readies backlogs. Ryan and Jackson both add to it; every item says who asked for it.
+
+> **The site:** <https://jaxdunes.github.io/survivor-fantasy-league/?league=jackson-ryan-league&season=season-51>. GitHub Pages serves `main`, so a push to `main` is a release. The repo is public, and so is this file.
+
+> **How work gets done:** every item follows the workflow skill, [`.agents/skills/survivor-workflow/SKILL.md`](.agents/skills/survivor-workflow/SKILL.md), and the rules in [`AGENTS.md`](AGENTS.md). That means a PRD and implementation plan signed off before any code, testing only on localhost under `dev_testing/` (never live Firebase data), seeded test data with a reset, and a `walkthrough.md` at the end. This backlog says **what** to work on and **when**. The item's folder under `features/` or `bug_fixes/` holds **how**.
+
+---
+
+## Table of Contents
+- [Key](#key)
+- [1. Known Bugs](#1-known-bugs)
+- [2. Optimizations & Cleanup](#2-optimizations--cleanup)
+- [3. Future Features](#3-future-features)
+- [4. Shipped Before the Backlog](#4-shipped-before-the-backlog)
+- [How to Add an Item](#how-to-add-an-item)
+
+---
+
+## Key
+
+**IDs:** `BUG-###`, `OPT-###` and `FEAT-###`, numbered in order and never reused. A dropped item stays in its table as **Closed**, with the reason.
+
+**Priority:**
+- **Critical:** wrong points or standings, or live data at risk. Fix before the next episode is scored.
+- **High:** something the league uses every week is broken or missing.
+- **Medium:** worth doing this season.
+- **Low:** nice to have.
+
+**Status:**
+- **Idea:** logged, nothing decided yet.
+- **Designing:** PRD and implementation plan being written or discussed (skill Phase 1).
+- **Ready:** PRD and plan signed off (Design Closed); not started.
+- **Building:** code in progress on a branch, tested on localhost (skill Phase 2).
+- **Built:** done and checked on localhost under `dev_testing/`, and `walkthrough.md` written; not on `main` yet.
+- **Live:** pushed to `main`, so it's on the site (with the date and commit).
+- **Verified:** checked on the live site after the push.
+- **Closed:** won't do, or replaced by another item (with the reason).
+
+**Target** (when it should ship):
+- **S51:** during the current season.
+- **Off-season:** after the Season 51 finale, before the Season 52 draft. The safer time for scoring-rule and draft changes, which can move the standings mid-season.
+- **S52:** next season.
+- **Unplanned:** not scheduled yet.
+
+**Estimated effort** (estimates; revise as the design firms up):
+- **Build:** **S** ≈ a few hours · **M** ≈ 1–2 days · **L** ≈ 3–5 days · **XL** ≈ 1–2+ weeks. "—" = done, or nothing to build.
+- **Testing** (always on localhost under `dev_testing/`, per the skill): **S** = a few checks with little or no seeded data · **M** = a full pass on desktop and a phone, with a seed script for the test state · **L** = several scenarios, each with its own seeded state (league stages, seasons, tribes), plus a reset · **XL** = needs real conditions over time (a live episode being scored, a draft, push notifications on several phones).
+
+**Design:** **Closed** = PRD and plan signed off, ready to build · **Open** = decisions still open.
+
+**Entry lines** (every entry has them in this order; see the template under [How to Add an Item](#how-to-add-an-item)):
+- **Date Logged** and who asked for it (Ryan, Jackson, or Claude when it found the item).
+- **Priority**, **Target**, and the **Design / Estimated effort** line ("**Design:** Open · **Estimated effort:** Build M · Testing M"). Change it together with the table row. Under it, **Build** and **Testing** say what makes each estimate that size.
+- **Bugs only:** **Observed**, **Expected**, and **Cause:** **Known** (proven by a repro or logs) · **Likely** (the code points to it) · **Unknown**.
+- **Area:** pages and files it touches.
+- **Why:** the problem or the idea.
+- **Remaining design:** for an Open-design item, what's still undecided; "- [ ]" lines are open questions. Removed when the design closes.
+- **Docs:** the item's folder (`features/<name>/` or `bug_fixes/<name>/`) once planning starts.
+- **Depends on:** other backlog IDs: **must ship first**, **easier after**, or **pair** (ship together).
+- **As built:** once built: the date, the commit, what was checked, and what wasn't.
+
+---
+
+<a id="known-bugs"></a>
+## 1. Known Bugs
+
+Things that are wrong on the site. Sorted by priority.
+
+| Bug ID | Title / Area | Priority | Status | Target | Est. build effort | Est. testing effort | Design | From |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+
+_No open bugs logged yet._
+
+---
+
+<a id="optimizations"></a>
+## 2. Optimizations & Cleanup
+
+Speed, reliability, housekeeping and tooling. Sorted by priority.
+
+| Opt ID | Title / Area | Priority | Status | Target | Est. build effort | Est. testing effort | Design | From |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| [**OPT-001**](#opt-001-remove-leftover-backup-and-test-files-the-site-still-serves) | Remove leftover backup and test files the site still serves · *repo root* | Low | Idea | Unplanned | S | S | Open | Claude |
+| [**OPT-002**](#opt-002-one-file-name-for-implementation-plans) | One file name for implementation plans · *workflow docs* | Low | Idea | Unplanned | S | S | Open | Claude |
+
+<a id="opt-001"></a>
+### [OPT-001] Remove leftover backup and test files the site still serves
+- **Date Logged:** 2026-11-27 (Claude, while setting up the backlog)
+- **Priority:** Low
+- **Target:** Unplanned
+- **Design:** Open · **Estimated effort:** Build S · Testing S
+  - **Build (S):** delete or move a few files; git keeps their history.
+  - **Testing (S):** on localhost, every page and the installed app still load, and the service worker still installs (its cache list doesn't name any of these files).
+- **Area:** `chat.html.bak`, `service-worker.js.bak`, `FINAL-FIX-ALL-PATHS.md`, `firebase-test.html`
+- **Why:** GitHub Pages serves every file in the repo, so each of these is public at its own URL. `chat.html.bak` is an older copy of the chat page. `service-worker.js.bak` is an older service worker. `FINAL-FIX-ALL-PATHS.md` is notes on a path bug from when the site lived at `survivor-50-fantasy-league`. `firebase-test.html` is a "Survivor 50" Firebase connection test page. No page or script links to any of them.
+- **Remaining design:**
+  - [ ] Is `firebase-test.html` still useful for debugging, or can it go?
+  - [ ] Delete `FINAL-FIX-ALL-PATHS.md`, or move it into `bug_fixes/` as history?
+- **Docs:** none yet.
+- **Depends on:** none.
+
+[↑ Back to Optimizations Table](#2-optimizations--cleanup)
+
+---
+
+<a id="opt-002"></a>
+### [OPT-002] One file name for implementation plans
+- **Date Logged:** 2026-11-27 (Claude, while setting up the backlog)
+- **Priority:** Low
+- **Target:** Unplanned
+- **Design:** Open · **Estimated effort:** Build S · Testing S
+  - **Build (S):** one name in `AGENTS.md`, the workflow skill and its plan template; optionally rename the existing files with `git mv`.
+  - **Testing (S):** links in PRDs and walkthroughs still resolve.
+- **Area:** `AGENTS.md`, `.agents/skills/survivor-workflow/SKILL.md`, `.agents/skills/survivor-workflow/resources/implementation_plan_template.md`, `features/`, `bug_fixes/`
+- **Why:** `AGENTS.md` and the plan template say `implementationplan.md`, but the skill says `implementation_plan.md`. The folders use both (13 `implementation_plan.md`, 9 `implementationplan.md`), and the oldest ones use prefixed names such as `draft_implementation_plan.md`. One name makes every plan easy to find and link from here.
+- **Remaining design:**
+  - [ ] Which name: `implementation_plan.md` (most folders, the skill) or `implementationplan.md` (`AGENTS.md`, the newest folders)?
+  - [ ] Rename the existing files, or use the one name only from now on?
+- **Docs:** none yet.
+- **Depends on:** none.
+
+[↑ Back to Optimizations Table](#2-optimizations--cleanup)
+
+---
+
+<a id="future-features"></a>
+## 3. Future Features
+
+New things for the site. Sorted by group, then priority.
+
+**Groups:** *Scoring* · *Episodes* · *Leaderboard & graphs* · *Draft* · *Tribes* · *Notifications* · *Chat* · *Mobile & install* · *Seasons & setup* · *Look* · *Tooling*. Put the group after the title in the table ("Title · *Scoring group*").
+
+| Feature ID | Title / Area | Priority | Status | Target | Est. build effort | Est. testing effort | Design | From |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+
+_Nothing logged yet._
+
+---
+
+<a id="shipped"></a>
+## 4. Shipped Before the Backlog
+
+Work done before this backlog existed (2026-09-23 to 2026-10-15), from the `features/` and `bug_fixes/` folders. These items have no IDs; new work starts at `BUG-001`, `OPT-001` and `FEAT-001`. Dates are when each folder was first committed.
+
+| Date | Kind | What | Docs |
+| :--- | :--- | :--- | :--- |
+| 2026-09-23 | Feature | Draft system upgrade | [`features/draft_system_upgrade/`](features/draft_system_upgrade/) |
+| 2026-09-23 | Fix | Player photos flashing on mobile | [`bug_fixes/mobile_photo_flashing/`](bug_fixes/mobile_photo_flashing/) |
+| 2026-09-23 | Fix | Tribal Council theme for the add-points screen | [`bug_fixes/points_screen_tribal_theme/`](bug_fixes/points_screen_tribal_theme/) |
+| 2026-09-24 | Feature | Episode memory and the "Episodes scored" tracker | [`features/episode_scoring_tracker/`](features/episode_scoring_tracker/) |
+| 2026-09-25 | Feature | Season 51 starting tribes and tribe sorting | [`features/season_51_starting_tribes/`](features/season_51_starting_tribes/) |
+| 2026-09-26 | Feature | "Episode scored" push notifications | [`features/episode_scored_notifications/`](features/episode_scored_notifications/) |
+| 2026-09-26 | Feature | Install-the-app guide and shareable link | [`features/mobile_app_install_instructions/`](features/mobile_app_install_instructions/) |
+| 2026-09-26 | Fix | Backfilled player points scoped to the right episode | [`bug_fixes/backfilled_player_points_scoping/`](bug_fixes/backfilled_player_points_scoping/) |
+| 2026-09-26 | Fix | Local dev guard: Firebase isolated under `dev_testing/` | [`bug_fixes/dev_environment_database_guard/`](bug_fixes/dev_environment_database_guard/) |
+| 2026-09-26 | Fix | Same-episode scoring and the elimination category | [`bug_fixes/same_episode_eliminated_scoring/`](bug_fixes/same_episode_eliminated_scoring/) |
+| 2026-09-30 | Fix | Push notification error when adding points | [`bug_fixes/push_notification_add_points_error/`](bug_fixes/push_notification_add_points_error/) |
+| 2026-10-08 | Feature | Leaderboard graphs and parchment roster cards | [`features/leaderboard_visualizations/`](features/leaderboard_visualizations/) |
+| 2026-10-08 | Feature | Tribe swap, merge and custom tribes | [`features/tribe_swap_and_merge/`](features/tribe_swap_and_merge/) |
+| 2026-10-08 | Fix | Episode breakdown and roster contribution tweaks (mobile) | [`bug_fixes/mobile_episode_breakdown_and_roster_tweaks/`](bug_fixes/mobile_episode_breakdown_and_roster_tweaks/) |
+| 2026-10-08 | Fix | Graph rendering and touch on mobile | [`bug_fixes/mobile_graph_rendering_and_interaction/`](bug_fixes/mobile_graph_rendering_and_interaction/) |
+| 2026-10-12 | Feature | Episode catch-up, live scoring in progress and the site-wide spoiler filter | [`features/episode_catchup_spoiler_filter/`](features/episode_catchup_spoiler_filter/) |
+| 2026-10-12 | Feature | Episode and player event breakdown, rebuilt | [`features/episode_player_event_breakdown/`](features/episode_player_event_breakdown/) |
+| 2026-10-12 | Fix | Sticky team selection and taps on the mobile graph | [`bug_fixes/mobile_graph_sticky_team_selection/`](bug_fixes/mobile_graph_sticky_team_selection/) |
+| 2026-10-12 | Fix | White bars and the status bar on mobile | [`bug_fixes/mobile_white_bars_and_status_bar_fix/`](bug_fixes/mobile_white_bars_and_status_bar_fix/) |
+| 2026-10-14 | Fix | Episode breakdown UI and backfill scoring | [`bug_fixes/episode_breakdown_and_backfill_fixes/`](bug_fixes/episode_breakdown_and_backfill_fixes/) |
+| 2026-10-14 | Fix | Custom tribe colors and the bulk edit order | [`bug_fixes/tribe_color_selection_and_bulk_edit_reorder/`](bug_fixes/tribe_color_selection_and_bulk_edit_reorder/) |
+| 2026-10-15 | Feature | Bulk tribe visualizer redesign | [`features/bulk_tribe_visualizer_redesign/`](features/bulk_tribe_visualizer_redesign/) |
+| 2026-10-15 | Feature | Delete a tribe from the Edit Tribe menu | [`features/delete_tribe_from_edit_menu/`](features/delete_tribe_from_edit_menu/) |
+| 2026-10-15 | Feature | Season-aware scoring and "Gets votes and survives" | [`features/gets_votes_and_survives_scoring/`](features/gets_votes_and_survives_scoring/) |
+| 2026-10-15 | Fix | Edit castaway event notes in an open team card | [`bug_fixes/castaway_event_notes/`](bug_fixes/castaway_event_notes/) |
+| 2026-10-15 | Fix | Draft card elimination badge and UI polish | [`bug_fixes/draft_card_and_ui_fixes/`](bug_fixes/draft_card_and_ui_fixes/) |
+| 2026-10-15 | Fix | Zoom toggle on the mobile graph | [`bug_fixes/mobile_graph_view_toggle/`](bug_fixes/mobile_graph_view_toggle/) |
+| 2026-10-15 | Fix | Season 50 name ("In the Hands of the Fans") | [`bug_fixes/season_50_name_correction/`](bug_fixes/season_50_name_correction/) |
+| 2026-10-15 | Fix | Website load time | [`bug_fixes/website_load_time_optimization/`](bug_fixes/website_load_time_optimization/) |
+
+---
+
+## How to Add an Item
+
+**With an agent** (Claude, Antigravity or another): say "log a feature: …" (or a bug, or an optimization). It takes the next free ID in that series and adds the table row and the entry. Logging an item never starts the work; the workflow skill's sign-off gate still applies.
+
+**By hand:**
+1. Take the next free ID in the series (`BUG-`, `OPT-` or `FEAT-`).
+2. Add a row to that section's table, in priority order. The link is the entry heading's GitHub slug: lowercase, punctuation dropped, spaces turned into hyphens (`### [FEAT-001] Show a "points this week" chip` → `#feat-001-show-a-points-this-week-chip`).
+3. Add the entry under the table with the template below. Leave out lines that don't apply yet.
+
+```markdown
+<a id="feat-000"></a>
+### [FEAT-000] Short title in plain words
+- **Date Logged:** YYYY-MM-DD (Ryan / Jackson / Claude)
+- **Priority:** Critical / High / Medium / Low
+- **Target:** S51 / Off-season / S52 / Unplanned
+- **Design:** Open · **Estimated effort:** Build M · Testing M
+  - **Build (M):** what makes it that size.
+  - **Testing (M):** what testing it on localhost under `dev_testing/` takes (seeded state, desktop and phone).
+- **Observed:** (bugs only) what happens.
+- **Expected:** (bugs only) what should happen.
+- **Cause:** (bugs only) Known / Likely / Unknown · what we know.
+- **Area:** pages and files, e.g. `index.html`, `js/scoring-engine.js`, `seasons/season-51.json`
+- **Why:** the problem or the idea.
+- **Remaining design:**
+  - [ ] an open question
+- **Docs:** `features/<name>/` once planning starts.
+- **Depends on:** FEAT-000 (must ship first / easier after / pair), or none.
+- **As built:** YYYY-MM-DD, commit `abc1234`: what shipped, what was checked, what wasn't.
+
+[↑ Back to Features Table](#3-future-features)
+
+---
+```
+
+When an item moves on, change its table row **and** its entry together, as [`AGENTS.md`](AGENTS.md) section 5 says.

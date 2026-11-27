@@ -1,5 +1,6 @@
 # Implementation Plan: [Feature or Bug Fix Title]
 
+**Backlog ID**: `[FEAT-### / BUG-### / OPT-###]` (see `BACKLOG.md`)  
 **Location**: `[appropriate_folder]/[item_name]/implementationplan.md`  
 **Status**: Proposed (Awaiting User Review)  
 **PRD Reference**: `[appropriate_folder]/[item_name]/prd.md`  
