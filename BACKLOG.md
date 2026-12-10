@@ -139,7 +139,7 @@ New things for the site. Sorted by group, then priority.
 | Feature ID | Title / Area | Priority | Status | Target | Est. build effort | Est. testing effort | Design | From |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [**FEAT-001**](#feat-001-points-re-tooling-for-season-52) | Points re-tooling for Season 52 · *Scoring group* | High | Idea | Off-season | M | M | Open | Ryan |
-| [**FEAT-002**](#feat-002-create-new-league-set-up-a-league-from-the-site) | Create New League: set up a league from the site · *Leagues group* | High | Idea | Off-season | L | L | Open | Ryan |
+| [**FEAT-002**](#feat-002-create-new-league-set-up-a-league-from-the-site) | Create New League: set up a league from the site · *Leagues group* | High | Designing | Off-season | L | L | Open | Ryan |
 | [**FEAT-005**](#feat-005-teams-that-change-between-seasons-and-people-joining-and-leaving) | Teams that change between seasons, and people joining and leaving · *Leagues group* | Medium | Idea | Off-season | L | L | Open | Ryan |
 | [**FEAT-003**](#feat-003-accounts-locked-down-scoring-and-commissioners) | Accounts, locked-down scoring and commissioners · *Accounts group* | Low | Idea | Unplanned | L | L | Open | Ryan |
 | [**FEAT-004**](#feat-004-re-think-the-draft-board-now-that-the-draft-is-online) | Re-think the Draft Board now that the draft is online · *Draft group* | Medium | Idea | Off-season | L | M | Open | Ryan |
@@ -192,7 +192,7 @@ New things for the site. Sorted by group, then priority.
   - [ ] Does each new league run its own draft in `draft.html`?
   - [ ] Can a league be renamed, edited or deleted after it's made?
   - [ ] Lock scoring down before new people join? See FEAT-003: in the code, anyone viewing the site can open Add Points.
-- **Docs:** none yet.
+- **Docs:** `features/create_new_league/` (PRD and implementation plan drafted 2026-12-10, awaiting Ryan's review).
 - **Depends on:** FEAT-005 (pair: both move league setup out of `js/config.js` into Firebase).
 
 [↑ Back to Features Table](#3-future-features)
