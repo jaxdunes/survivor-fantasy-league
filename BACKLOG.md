@@ -183,15 +183,15 @@ New things for the site. Sorted by group, then priority.
   - Today a league is a block of code in `js/config.js` (`AVAILABLE_LEAGUES`: name, teams and their colors, seasons), so adding one means editing code and pushing to `main`. `index.html` and `draft.html` each carry a fallback copy of the Jackson / Ryan League.
   - The Add Points screen already scores several leagues at once. Its league picker defaults to every league in that list, and it writes each league's points under `leagues/<id>/seasons/<season>/`. So a new league in the list gets scored with ours.
   - Member accounts are made in `admin-setup.html` ("Create New User Account").
-- **Remaining design:**
-  - [ ] Who can create a league: only Ryan and Jackson, or anyone with the link?
-  - [ ] What the form asks for: league name, teams (names and colors), the season it starts in, and who's in it.
-  - [ ] How new people get in: accounts made in `admin-setup.html` as today, or an invite link?
-  - [ ] Where league settings live: in Firebase, so a league needs no code change (the likely answer), or a generated `js/config.js` entry that still needs a push?
-  - [x] Scoring: a new league subscribes to Ryan's scoring by default, as every league is today (Ryan, 2026-11-27). Opting out comes much later, with commissioners (FEAT-003).
-  - [ ] Does each new league run its own draft in `draft.html`?
-  - [ ] Can a league be renamed, edited or deleted after it's made?
-  - [ ] Lock scoring down before new people join? See FEAT-003: in the code, anyone viewing the site can open Add Points.
+- **Decided:**
+  - A new league subscribes to Ryan's scoring by default, as every league is today (Ryan, 2026-11-27). Opting out comes much later, with commissioners (FEAT-003).
+  - Leagues can be created only at the start of a season, for now: before its first scored episode (Ryan, 2026-12-10). So nothing needs copying into a new league.
+  - The two existing leagues stay in `js/config.js` for now, but every league works the same, with no special exceptions (Ryan, 2026-12-10). The PRD lists the spots in the code that name the Jackson / Ryan League and how each goes.
+- **Remaining design:** (details in the PRD, section 7)
+  - [ ] D1: accounts for admins only, or for everyone? Ryan and Jackson decide together (FEAT-003).
+  - [ ] D3: build edit (rename, change teams before the draft) and archive now, or create-only first?
+  - [ ] D4: design the season-setup step (a season's teams) once, together with FEAT-005, or build create-only teams now and redo them in FEAT-005?
+  - [ ] Ryan shares the current Firebase rules before building.
 - **Docs:** `features/create_new_league/` (PRD and implementation plan drafted 2026-12-10, awaiting Ryan's review).
 - **Depends on:** FEAT-005 (pair: both move league setup out of `js/config.js` into Firebase).
 
@@ -214,6 +214,7 @@ New things for the site. Sorted by group, then priority.
 - **Decided (Ryan, 2026-11-27):** leagues **subscribe** to Ryan's scoring, and that's the default. As today, when Ryan scores an episode it applies to every subscribed league. Much later, if leagues have commissioners, a commissioner can unsubscribe their league and score it themselves.
   - Today's Add Points league picker already starts with every league selected. Subscription would turn that into a setting each league keeps.
 - **Remaining design:**
+  - [ ] Accounts for admins only, or for everyone? Ryan and Jackson decide together. Create New League (FEAT-002, decision D1) needs at least admin accounts.
   - [ ] Viewing: open to anyone with the link, as today, or sign-in per league?
   - [ ] Who can score: only Ryan (and Jackson?), enforced by Firebase rules rather than only by hiding the button?
   - [ ] (Later, with commissioners) When a league unsubscribes, does it keep the points already scored and score from then on? Can it subscribe again?

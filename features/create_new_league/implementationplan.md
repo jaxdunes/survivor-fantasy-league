@@ -2,7 +2,7 @@
 
 **Backlog ID**: `FEAT-002` (see `BACKLOG.md`)  
 **Location**: `features/create_new_league/implementationplan.md`  
-**Status**: Proposed (Awaiting User Review)  
+**Status**: Proposed (Awaiting User Review: PRD decisions D1, D3 and D4 still open)  
 **PRD Reference**: `features/create_new_league/prd.md`  
 
 ---
@@ -28,18 +28,26 @@
   - **Refresh**: `loadLeagueDirectory()` reads `leagueDirectory` once per page load, updates the cache, re-merges and fires a `leaguedirectorychange` event on `window` if anything changed. It's exposed as the promise `window.leagueDirectoryReady`, with a 5-second timeout that falls back to the cache.
   - **Unknown league in the link**: if `?league=X` isn't known after the cache merge, `config.js` hides `#root` (a style it injects: `html.league-loading #root { visibility: hidden }`) and waits for the directory. If X is there, it caches it and reloads once; otherwise it un-hides and carries on as today. This stops a first-time invite link from flashing the Jackson / Ryan League.
   - `slugify(name)`, `isLeagueIdAvailable(id)` (checks built-ins, the directory with archived leagues, and `dev_testing`), and `castawayDivision(castaways, teams, cap = 4)` for the form's hint line.
-  - `createLeague({ name, seasonId, teams })`: claims `leagueDirectory/<id>` with a transaction, which fails if it already exists. It then makes one multi-path `update()` that copies `scores`, `scoredEpisodes`, `eliminationOrder` and `winner` from `leagues/<DEFAULT_LEAGUE_ID>/seasons/<seasonId>/` into the new league, so the catch-up lands whole or not at all. It returns the share link.
-  - `updateLeague(id, changes)`: rename always; team changes refused once that season's `draftState.status` isn't `closed` or any pick exists in `teams`. `setLeagueArchived(id, archived)`.
-  - `isCurrentUserAdmin()`: the signed-in account's `admins/<uid>`, or false when signed out or when `firebase.auth` isn't loaded (as on `draft.html`).
+  - `hasSeasonStarted(seasonId)`: true if any active, subscribed league has an entry under `leagues/<id>/seasons/<seasonId>/scoredEpisodes`. No league is singled out (D5).
+  - `createLeague({ name, seasonId, teams })`: refuses a season that has started, then claims `leagueDirectory/<id>` with a transaction, which fails if it already exists. Nothing else is written. It returns the share link.
+  - If D3 is yes: `updateLeague(id, changes)` (rename always; team changes refused once that season's `draftState.status` isn't `closed` or any pick exists in `teams`) and `setLeagueArchived(id, archived)`. For a league defined in code, both write only the overlay fields (`name`, `status`, `scoring`).
+  - `isCurrentUserAdmin()`: the signed-in account's `admins/<uid>`, or false when signed out or when `firebase.auth` isn't loaded (as on `draft.html`). How sign-in works beyond that waits on D1.
+  - **No league-specific exceptions** (PRD R11):
+    - The two leagues in `AVAILABLE_LEAGUES` get `status: 'active'` and `scoring: 'subscribed'` written in.
+    - `getActiveLeagueId()` falls back to the last league used, else the first league in the list, instead of `DEFAULT_LEAGUE_ID`.
+    - `getActiveSeasonId()` falls back to the league's own season with status `current`, else its first season, instead of `DEFAULT_SEASON_ID`.
+    - `getActiveLeagueConfig()` is a new helper that every page uses in place of `LEAGUES_DATA[activeLeagueId] || LEAGUES_DATA['jackson-ryan-league']`.
 - **`index.html`**
-  - **Side menu** (around line 4693): hide archived leagues. "+ Create league" at the bottom for admins. A small menu on each created league's card for Edit and Archive. An "Archived leagues" list with Restore, admins only. Listen for `leaguedirectorychange` and re-render.
-  - **`CreateLeagueSheet`** component: the four steps in PRD R4. It reads the chosen season's castaway count from `seasons/<id>.json`. After creating, it goes to `?league=<id>&season=<seasonId>&created=1`, which shows a share banner with **Copy link** and then removes `created=1` from the address with `history.replaceState`.
+  - **Side menu** (around line 4693): hide archived leagues. "+ Create league" at the bottom for admins. If D3 is yes, a small menu on every league's card (created or in code) for Edit and Archive, and an "Archived leagues" list with Restore, admins only. Listen for `leaguedirectorychange` and re-render.
+  - **`CreateLeagueSheet`** component: the four steps in PRD R4. It lists the seasons in `AVAILABLE_LEAGUES` that haven't started (`hasSeasonStarted`), or shows the "New leagues open before a season starts" message when none qualify. It reads the chosen season's castaway count from `seasons/<id>.json`. After creating, it goes to `?league=<id>&season=<seasonId>&created=1`, which shows a share banner with **Copy link** and then removes `created=1` from the address with `history.replaceState`. If D4 says to design the season-setup step with FEAT-005, the teams step becomes that shared component.
+  - **Exceptions removed**: the fallback copy of the Jackson / Ryan League (around line 501) and the fallback at line 2165 give way to `getActiveLeagueConfig()`.
   - **Add Points** (around lines 2372, 2381 and 4138): the picker defaults to active, subscribed leagues and doesn't list archived ones.
   - **Other loops over all leagues** (around lines 2999 and 3684): review each `Object.keys(LEAGUES_DATA)` and decide whether archived leagues are included. Deleting a score should still reach every league that has it.
-- **`draft.html`**: side menu hides archived leagues and re-renders on `leaguedirectorychange`. Nothing else: each league already has its own draft, and a league without history already gets the random order.
-- **`chat.html`**: no change. It reads the active league through `getActiveLeagueId()`, which now knows created leagues.
+- **`draft.html`**: side menu hides archived leagues and re-renders on `leaguedirectorychange`. The fallback copy (around line 327) and the fallback at line 439 give way to `getActiveLeagueConfig()`. `hasPrevSeason` (line 2366) loses `|| activeLeagueId === 'jackson-ryan-league'`. Each league already has its own draft, and a league without history already gets the random order.
+- **`chat.html`**: line 148's fallback to `'jackson-ryan-league'` goes. It reads the active league through `getActiveLeagueId()`, which now knows created leagues.
+- **Left alone on purpose**: the Season 50 legacy reads and writes (`index.html` around 3092–3150, `draft.html` around 1400–1426). They point at where old Season 50 data is stored, not at how a league behaves.
 - **`service-worker.js`**: `CACHE_NAME` `survivor-51-v12` → `survivor-51-v13`, so phones pick up the new `config.js`.
-- **New test files**: `features/create_new_league/tests/seed_dev.js`, `reset_dev.js` and `test_league_directory.js` (pure-function checks: slugs, ID availability, the merge shape, color expansion, the division hint). They run with Node, or pasted into the browser console when Node isn't installed (it isn't on Ryan's Mac today).
+- **New test files**: `features/create_new_league/tests/seed_dev.js`, `mark_season_started.js`, `reset_dev.js` and `test_league_directory.js` (pure-function checks: slugs, ID availability, the merge shape, color expansion, the division hint). They run with Node, or pasted into the browser console when Node isn't installed (it isn't on Ryan's Mac today).
 
 ---
 
@@ -49,16 +57,16 @@
 - **Sign in**: on `http://localhost:8085/chat.html` with Ryan's account. Note its uid (the seed snippet prints it).
 - **Seed**: paste `tests/seed_dev.js` into the console on the localhost page. It writes only through the wrapped `database.ref()`, so everything lands under `dev_testing/`:
   - `admins/<uid>: true`
-  - `leagues/jackson-ryan-league/seasons/season-51/`: `scores` for episodes 1–3 across about six castaways, `scoredEpisodes` 1–3, two castaways in `eliminationOrder`
   - `leagueDirectory/test-archived-league` with `status: "archived"`
-- **Reset**: paste `tests/reset_dev.js`. It removes `dev_testing/leagueDirectory`, `dev_testing/admins`, every `dev_testing/leagues/<id>` listed in the directory, and the seeded season node. It also clears `survivor_league_directory_v1` from localStorage.
+  - Nothing scored for Season 51, so on localhost it counts as not started and the form offers it. `tests/mark_season_started.js` then writes `scoredEpisodes/1` for Season 51 in one league, to check the form refuses it.
+- **Reset**: paste `tests/reset_dev.js`. It removes `dev_testing/leagueDirectory`, `dev_testing/admins`, every `dev_testing/leagues/<id>` listed in the directory, and the `scoredEpisodes` entry the second snippet wrote. It also clears `survivor_league_directory_v1` from localStorage.
 
 ---
 
 ## 4. Phased Implementation Steps
 
 ### Phase 0: Before building (Ryan)
-- [ ] Decisions D1–D5 in the PRD confirmed or changed.
+- [ ] Open decisions settled: D1 (accounts, with Jackson), D3 (edit and archive), D4 (season setup with FEAT-005).
 - [ ] Paste the current Firebase Realtime Database rules (console → Realtime Database → Rules) so the directory rules fit around them. If they block writes under `dev_testing/` for new nodes, add the `dev_testing` pair from PRD §6 for testing.
 
 ### Phase 1: Test Data & Setup
@@ -67,16 +75,17 @@
 
 ### Phase 2: League directory (`js/config.js`, `service-worker.js`)
 - [ ] Color presets, slug and ID helpers, `mergeDirectoryLeagues`, cache, refresh, `leagueDirectoryReady`, the unknown-league wait.
+- [ ] Remove the league-specific exceptions (`getActiveLeagueConfig`, the new fallback rules, the fallback copies, `hasPrevSeason`, chat's fallback).
 - [ ] `test_league_directory.js` passes.
-- [ ] Check: with a directory league added by hand under `dev_testing/`, it shows in the side menu on `index.html` and `draft.html`, opens from its link in a fresh private window, and the two built-in leagues are unchanged.
+- [ ] Check: with a directory league added by hand under `dev_testing/`, it shows in the side menu on `index.html` and `draft.html` and opens from its link in a fresh private window. The two leagues in code look and add up exactly as before.
 - [ ] Bump `CACHE_NAME`.
 
 ### Phase 3: Create League (`js/config.js`, `index.html`)
-- [ ] `isCurrentUserAdmin`, the side menu button, `CreateLeagueSheet`, `createLeague` with the catch-up copy, the share banner.
-- [ ] Check: create a league end to end; its points match the source league through episode 3; its draft opens Closed and runs.
+- [ ] `isCurrentUserAdmin`, `hasSeasonStarted`, the side menu button, `CreateLeagueSheet`, `createLeague`, the share banner.
+- [ ] Check: create a league end to end; its draft opens Closed and runs. After `mark_season_started.js`, the form refuses Season 51.
 
-### Phase 4: Edit & Archive (`index.html`, `draft.html`)
-- [ ] Edit sheet (rename; teams until the draft opens), Archive and Restore, archived leagues hidden from both side menus.
+### Phase 4: Edit & Archive, if D3 is yes (`index.html`, `draft.html`)
+- [ ] Edit sheet (rename; teams until the draft opens), Archive and Restore for every league (the overlay record for the two in code), archived leagues hidden from both side menus.
 
 ### Phase 5: Scoring picker (`index.html`)
 - [ ] Picker defaults to active subscribed leagues and hides archived ones; the all-league loops reviewed.
@@ -102,3 +111,4 @@
 - **Pages decide the league before rendering**: the unknown-league wait (Phase 2) is the riskiest change, because every page goes through it. It's tested first, on its own, before any UI exists.
 - **Phones with the old offline cache**: until the service worker updates, a phone may run the old `config.js` and not see created leagues. The cache bump handles it after one reload.
 - **Same team ID in two leagues** (both leagues have `ryan` today): picks and scores are stored per league, so they can't collide. Chat accounts carry one `teamId` with no league, which stays a known limit (FEAT-003, FEAT-005).
+- **No season to create a league in yet**: Season 51 is under way, so on the live site the form has nothing to offer until Season 52 is added (a season file plus Season 52 for the existing leagues). That's expected, since leagues open at the start of a season (D2), but it means the first real use waits for Season 52.

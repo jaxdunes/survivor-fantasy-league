@@ -1,8 +1,8 @@
 # Product Requirements Document (PRD): Create New League
 
-**Version**: 0.1 (Draft)  
+**Version**: 0.2 (Draft, after Ryan's first review on 2026-12-10)  
 **Backlog ID**: `FEAT-002` (see `BACKLOG.md`)  
-**Status**: Draft (Awaiting User Review)  
+**Status**: Draft (Awaiting User Review: D1, D3 and D4 still open)  
 **Location**: `features/create_new_league/prd.md`  
 **Target Files**: `js/config.js`, `index.html`, `draft.html`, `service-worker.js`  
 **Git Branch**: `feat/create-new-league`  
@@ -13,7 +13,7 @@
 
 - **Problem**: Leagues are written into the code. Both leagues live in `AVAILABLE_LEAGUES` in `js/config.js`, and adding the Jordan / Denver League took a code change and a push to `main` (commit `229c50c`, 2026-09-22). Getting new people into the game means someone edits code.
 - **Solution / Goal**: Ryan or Jackson creates a league from the side menu by giving it a name, a season and its teams. The league shows up in the side menu on every page. It is subscribed to Ryan's scoring, so the next episode he scores lands in it, and it comes with a link to send to the new people. League settings live in Firebase, so creating a league needs no code change and no push.
-- **What success looks like**: Ryan creates a league on his phone in a couple of minutes, sends the link, the new people open it and see their league, they run their draft, and Ryan's next scoring pass covers them with no extra steps.
+- **What success looks like**: before a season starts, Ryan creates a league on his phone in a couple of minutes and sends the link. The new people open it and see their league, they run their draft, and Ryan's scoring covers them from the first episode with no extra steps. A created league works exactly like the leagues that exist today.
 
 ---
 
@@ -49,12 +49,12 @@
 ## 4. Scope
 
 **In scope**
-- Create a league: name, season, teams.
+- Create a league (name, season, teams), only before that season starts, for now (D2).
 - Created leagues in the side menu on `index.html` and `draft.html`, and reachable from a shared link.
 - New leagues subscribed to Ryan's scoring.
-- A catch-up copy of the season's scoring so far, so a league created mid-season starts level.
-- Edit (rename, change teams before the draft) and archive.
-- Only admins (Ryan, Jackson) can create, edit or archive.
+- Every league works the same, with no league-specific exceptions (D5, R11). The two existing leagues stay defined in `js/config.js` for now.
+- Edit and archive, if D3 says so.
+- Only admins can create a league. Whose accounts, and whether everyone else needs one too, waits on D1.
 
 **Out of scope** (and where it goes)
 - People as lasting league members, teams that change between seasons, people joining and leaving: **FEAT-005**.
@@ -73,18 +73,25 @@
 - **R3. Entry point**: a "+ Create league" button at the bottom of the "Leagues & Seasons" list in `index.html`'s side menu, shown only to admins.
 - **R4. Create form**: one sheet, four steps, usable on a phone.
   1. **Name**: 2–40 characters. It shows the league's web address as you type (`?league=smith-family-league`), which must not match any existing league, archived ones included.
-  2. **Season**: which season the league plays. It offers the seasons the side menu knows with status current or upcoming (today only Season 51: Open Era) and shows the castaway count.
+  2. **Season**: which season the league plays. It offers only seasons that **haven't started**, meaning no subscribed league has a scored episode of it yet (D2), and shows the castaway count. Season 51 is already under way, so until Season 52 is added the form says: "New leagues open before a season starts. The next one is Season 52."
   3. **Teams**: 2–11 teams, each with a name and a color from the 11 existing color sets. Colors are picked automatically, one per team, and can be changed. A line shows how the castaways divide: "21 castaways ÷ 7 teams = 3 each", or "21 ÷ 5 = 4 each, 1 left for backfill" (the draft caps teams at 4 today; FEAT-005 revisits this).
   4. **Review**: name, season, teams, then **Create league**.
 - **R5. On create**:
-  - Write the league to `leagueDirectory/` with `scoring: "subscribed"`.
-  - **Catch-up**: copy the season's scoring so far from the Jackson / Ryan League (`scores`, `scoredEpisodes`, `eliminationOrder`, `winner`) into the new league. These records are about castaways, not teams, so they're identical for every subscribed league. Team picks (`teams`) and the draft (`draftState`) start empty, and the draft starts Closed.
+  - Write the league to `leagueDirectory/` with `status: "active"` and `scoring: "subscribed"`.
+  - Nothing else is copied. The season hasn't started, so there are no scores to catch up on. Team picks (`teams`) and the draft (`draftState`) start empty, and the draft starts Closed.
   - Switch to the new league and show its share link with a **Copy link** button.
-- **R6. Scoring subscription**: the Add Points league picker starts with every active, subscribed league selected (the two built-in leagues count as subscribed) and doesn't list archived leagues. Ryan can still untick a league for one entry, as today.
-- **R7. Edit**: an admin can rename a league at any time. Teams can be added, renamed, recolored or removed until that season's draft opens. After that, only names can change, because picks are tied to team IDs.
-- **R8. Archive**: hides a league from the side menu and the scoring picker but keeps all its data. An admin can restore it from an "Archived leagues" list at the bottom of the side menu. The site never deletes a league outright.
-- **R9. Admins**: `admins/<uid>: true` marks Ryan's and Jackson's accounts. `index.html` checks the signed-in account. You sign in on the chat page, and Firebase keeps you signed in on the other pages. Ryan adds the two entries in the Firebase console once.
-- **R10. Share link**: `https://jaxdunes.github.io/survivor-fantasy-league/?league=<id>&season=<season>`. New members need no account to view their league.
+- **R6. Scoring subscription**: the Add Points league picker starts with every active, subscribed league selected and doesn't list archived leagues. Ryan can still untick a league for one entry, as today.
+- **R7. Edit** (if D3 is yes): an admin can rename a league at any time. Teams can be added, renamed, recolored or removed until that season's draft opens. After that, only names can change, because picks are tied to team IDs.
+- **R8. Archive** (if D3 is yes): hides a league from the side menu and the scoring picker but keeps all its data. An admin can restore it from an "Archived leagues" list at the bottom of the side menu. The site never deletes a league outright.
+- **R9. Admins**: `admins/<uid>: true` marks the admins' accounts. `index.html` checks the signed-in account. Today you sign in on the chat page, and Firebase keeps you signed in on the other pages. Ryan adds the entries in the Firebase console once. How accounts work beyond admins waits on D1.
+- **R10. Share link**: `https://jaxdunes.github.io/survivor-fantasy-league/?league=<id>&season=<season>`. Whether members need an account to view their league waits on D1; today they don't.
+- **R11. Every league works the same** (D5): a created league and the two leagues in `js/config.js` get the same features, with nothing switched on or off by league name.
+  - Every league carries the same `status` and `scoring` fields; the two in code get them written in (`active`, `subscribed`).
+  - **Unknown or missing league in the link**: every page uses one rule, the last league you used, else the first league in the list. This replaces the fallbacks that name the Jackson / Ryan League (`js/config.js` lines 168 and 192, `index.html` 2165, `draft.html` 439, `chat.html` 148) and the fallback copies of that league in `index.html` (around line 501) and `draft.html` (around line 327). Today the first league in the list is the Jackson / Ryan League, so what people see doesn't change.
+  - **Missing season in the link**: a league opens on its own current season, not on Season 51 for everyone (`DEFAULT_SEASON_ID`).
+  - **Draft order**: "Based on Previous Season" is offered to a league because it has a previous season, never by name. The name check in `draft.html` (line 2366) goes. It changes nothing today, because the Jackson / Ryan League has two seasons. The typed-in Season 50 table behind that option is FEAT-005's to replace.
+  - **Rename and archive** (if D3 is yes) work on the two leagues in code too: a small `leagueDirectory/<id>` record holding only `name`, `status` or `scoring` is laid over the code's values. Their teams stay in code until they move (FEAT-005).
+  - **Not exceptions**: the reads and writes of old Season 50 data at older Firebase paths (`index.html` around 3092–3150, `draft.html` around 1400–1426) stay. They're about where old data is stored, not how the league behaves.
 
 ---
 
@@ -122,9 +129,11 @@
 - Teams and seasons are keyed by ID with an `order` field, because Firebase stores arrays awkwardly. The merge turns them into the arrays the pages expect (`seasons: [...]`, and `teams: [...]` for the current season).
 - League and team IDs are made from their names (lowercase, hyphens). League IDs can't reuse a built-in ID, an existing directory ID (archived included) or `dev_testing`.
 
-**`admins/<uid>`** (new): `true` for Ryan and Jackson. Written by Ryan in the Firebase console; never written by the site.
+**Overlay for a league defined in code** (if D3 is yes): `leagueDirectory/jackson-ryan-league` may hold only `name`, `status` and `scoring`. These replace the code's values when merging; everything else still comes from `js/config.js`.
 
-**Catch-up copy** (existing paths): writes `leagues/<newId>/seasons/<season>/scores`, `scoredEpisodes`, `eliminationOrder` and `winner`.
+**`admins/<uid>`** (new): `true` for each admin. Written by Ryan in the Firebase console; never written by the site.
+
+**Has a season started?** (read only): any subscribed league has an entry under `leagues/<id>/seasons/<season>/scoredEpisodes`.
 
 **Firebase rules** (Ryan, in the console): the rules aren't in this repo, so Ryan pastes the current ones before building. The recommended addition:
 
@@ -143,15 +152,13 @@ The same pair is needed under `dev_testing/` for local testing, pointing at `dev
 
 ---
 
-## 7. Decisions for Ryan
+## 7. Decisions
 
-Each has a recommendation written into this draft; change any of them.
-
-- **D1. Who can create a league**: admins only (Ryan, Jackson), signed in with their accounts (**recommended**); anyone with the site link; or anyone who knows a shared passcode. A passcode is visible to anyone reading the public repo, so it only keeps out the honest.
-- **D2. A league created mid-season**: copy the scoring so far from the Jackson / Ryan League so it starts level (**recommended**), or count only episodes scored after it's created.
-- **D3. Edit and archive**: build them now (**recommended**: mistakes in names and teams are likely, and archive is how a league that fizzles gets tidied away), or ship create-only first.
-- **D4. FEAT-005 (people and teams across seasons)**: build this first with teams stored as today, then design FEAT-005 next and add members to the directory (**recommended**: smaller steps, and the directory is in Firebase, so FEAT-005 can extend it), or design both together now.
-- **D5. The two existing leagues**: stay in code for now (**recommended**: nothing about them changes, which keeps the risk low), or move into the directory in this feature.
+- **D1. Who can create a league, and accounts**: **open, for Ryan and Jackson to decide together.** Limiting creation to admins means at least Ryan and Jackson need accounts. The choice is between accounts for admins only (members still view with just the link) and accounts for everyone, which is FEAT-003's question. A shared passcode was the other option, but it's readable by anyone in the public repo. This feature needs only the admin part; the rest is FEAT-003.
+- **D2. When a league can be created**: **decided (Ryan, 2026-12-10): only at the start of a season, for now.** This draft reads "start" as before the season's first scored episode. No catch-up copy is needed.
+- **D3. Edit and archive**: **open.** Should the first version also let an admin rename a league, change its teams before the draft, and archive (hide) a league nobody uses? The other choice is create-only first, with fixes done by hand in Firebase until edit and archive come later. Recommended: build them now, because typos in names and teams are likely and a league that fizzles needs somewhere to go.
+- **D4. Designing this alongside FEAT-005**: **open.** FEAT-005 (teams that change between seasons, people joining and leaving) also decides how a league stores its teams. Since D2, creating a league is "set up a season's teams for a brand-new league", and starting Season 52 is "set up a season's teams for an existing league". Both are the same step, and with D5 they should be. The choice is to design that shared season-setup step once, here and in FEAT-005 together, or to build create-only teams now (as `js/config.js` stores them today) and redo the step in FEAT-005. Recommended: design the season-setup step together and build it once. People and membership can still come in FEAT-005.
+- **D5. The two existing leagues**: **decided (Ryan, 2026-12-10): stay in `js/config.js` for now, but every league works the same with no special exceptions.** See R11.
 
 ---
 
@@ -160,7 +167,7 @@ Each has a recommendation written into this draft; change any of them.
 - **Server**: `http://localhost:8085/index.html?league=jackson-ryan-league&season=season-51`, DEV MODE banner on.
 - **Seed** (a browser console snippet in `features/create_new_league/tests/seed_dev.js`, writing only under `dev_testing/`):
   - `dev_testing/admins/<Ryan's uid>: true`.
-  - `dev_testing/leagues/jackson-ryan-league/seasons/season-51/`: scores for episodes 1–3 for several castaways, `scoredEpisodes` 1–3, and two castaways in `eliminationOrder`, as the catch-up source.
+  - Nothing scored for Season 51 under `dev_testing/`, so on localhost Season 51 counts as not started and the form offers it. A second snippet marks episode 1 scored, to check the form then refuses Season 51.
   - `dev_testing/leagueDirectory/test-archived-league`: an archived league, to check it stays hidden.
 - **Accounts**: Ryan's existing account, signed in on `chat.html` on localhost. No new sign-in accounts.
 - **Reset** (`features/create_new_league/tests/reset_dev.js`): removes `dev_testing/leagueDirectory`, `dev_testing/admins`, every `dev_testing/leagues/<id>` the test created, and the seeded season node.
@@ -176,10 +183,10 @@ Each has a recommendation written into this draft; change any of them.
 - [ ] The form refuses an empty name, a name whose web address is taken, fewer than 2 or more than 11 teams, and blank team names. Every color renders on the leaderboard and the draft board.
 - [ ] A created league appears in the side menu on `index.html` and `draft.html`, including on a second browser.
 - [ ] The share link opened in a fresh private window goes straight to the new league.
-- [ ] Catch-up: the new league's castaway points match the Jackson / Ryan League's through the last scored episode, and team totals are 0 until the draft.
+- [ ] The form offers only seasons with no scored episode. Once episode 1 is scored, it refuses that season and shows the "New leagues open before a season starts" message.
 - [ ] The new league's draft opens Closed. Begin Draft (random order) works, and picks save to the new league only.
-- [ ] Add Points lists the new league, already selected. One scoring entry updates both leagues.
-- [ ] Rename works. Team changes are refused once the draft has opened.
-- [ ] Archive hides the league from the side menu and the scoring picker, restore brings it back, and its data is intact.
+- [ ] Add Points lists the new league, already selected. One scoring entry updates every subscribed league.
+- [ ] No league-specific exceptions: a link with an unknown league and no last-used league opens the first league in the list on every page. A league opens on its own current season. "Based on Previous Season" is offered by season count alone.
+- [ ] If D3 is yes: rename works for created leagues and for the two leagues in code, and team changes are refused once the draft has opened. Archive hides a league from the side menu and the scoring picker, restore brings it back, and its data is intact.
 - [ ] Checked on desktop and a phone.
 - [ ] Test data segregated, reset instructions documented, and `walkthrough.md` written.
