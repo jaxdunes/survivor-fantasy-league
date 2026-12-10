@@ -1,5 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Survivor League Planner</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A planning board for a Survivor fantasy league's backlog. Open bugs, cleanup items and feature ideas sit in lanes by target season, with filters by kind and by who asked, cards that open to show open questions and estimates, a health check, and a history of work already shipped. Dark warm brown with torch orange and condensed display headings, like a kanban or roadmap board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
@@ -48,6 +53,7 @@
 
 * { box-sizing: border-box; }
 body {
+  margin: 0;
   background: var(--bg);
   color: var(--fg);
   font: 400 15px/1.5 var(--font-body);
@@ -56,7 +62,7 @@ body {
 .wrap {
   max-width: 1320px;
   margin: 0 auto;
-  padding-block: 28px 56px;
+  padding-block: calc(28px + env(safe-area-inset-top, 0px)) calc(56px + env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: grid;
@@ -188,7 +194,8 @@ footer p { margin: 0; }
   .card, .seg button, .stat { transition: border-color 0.15s, background-color 0.15s, color 0.15s; }
 }
 </style>
-
+</head>
+<body>
 <div class="wrap">
   <header class="top">
     <div class="top-text">
@@ -547,3 +554,5 @@ footer p { margin: 0; }
   openFromHash();
 })();
 </script>
+</body>
+</html>
